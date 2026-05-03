@@ -16,10 +16,10 @@ const etablissement = "Faculté des Sciences et Techniques(par ex)";
                 <span v-else>IE</span>
             </div>
             <nav class="mt-4">
-                <Link href="#" class="block p-4 hover:bg-slate-600 flex items-center gap-3">
+                <Link href="#" class="p-4 hover:bg-slate-600 flex items-center gap-3">
                     <span>🎓</span> <span v-if="isSidebarOpen">Filières</span>
                 </Link>
-                <Link href="#" class="block p-4 hover:bg-slate-600 flex items-center gap-3">
+                <Link href="#" class="p-4 hover:bg-slate-600 flex items-center gap-3">
                     <span>📝</span> <span v-if="isSidebarOpen">Candidatures</span>
                 </Link>
             </nav>

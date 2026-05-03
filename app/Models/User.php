@@ -22,12 +22,13 @@ class User extends Authenticatable
 
     public function hasRole(string $role): bool
     {
-        return $this->role === $role;
+        return $this->role->value === $role;
     }
 
     protected function casts(): array
     {
         return [
+            'role' => \App\Enums\UserRole::class,
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];

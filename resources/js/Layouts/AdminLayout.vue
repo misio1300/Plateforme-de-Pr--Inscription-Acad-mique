@@ -7,28 +7,54 @@ const isSidebarOpen = ref(true);
 
 <template>
     <div class="flex h-screen bg-gray-100">
-        <!-- Sidebar lateral pour gestion -->
-        <aside :class="isSidebarOpen ? 'w-64' : 'w-20'" class="bg-slate-900 text-white transition-all duration-300">
-            <div class="p-4 font-bold text-xl border-b border-slate-700">
-                <span v-if="isSidebarOpen">PLATEFORME Admin</span>
-                <span v-else>IG</span>
+        <!-- Sidebar lateral (SuperAdmin) -->
+        <aside :class="isSidebarOpen ? 'w-64' : 'w-20'" class="bg-indigo-900 text-white transition-all duration-300 shadow-xl">
+            <div class="p-4 font-bold text-sm border-b border-indigo-800 flex items-center justify-center h-16 text-center">
+                <span v-if="isSidebarOpen" class="tracking-widest uppercase">Pré-inscription</span>
+                <span v-else>PI</span>
             </div>
-            <nav class="mt-4">
-                <Link href="#" class="block p-4 hover:bg-slate-800">📊 Statistiques</Link>
-                <Link href="#" class="block p-4 hover:bg-slate-800">🏢 Etablissements</Link>
-                <Link href="#" class="block p-4 hover:bg-slate-800">📅 Sessions</Link>
+            
+            <!-- Navigation basée sur les cas d'utilisation -->
+            <nav class="mt-6 flex flex-col gap-2 px-2">
+                <!-- Cas d'utilisation: Consulter les statistiques globales -->
+                <Link href="#" class="p-3 rounded-lg hover:bg-indigo-800 flex items-center gap-3 transition">
+                    <span class="text-xl">📊</span> 
+                    <span v-if="isSidebarOpen" class="font-medium text-sm">Statistiques Globales</span>
+                </Link>
+
+                <!-- Cas d'utilisation: Gérer les comptes admin -->
+                <Link href="#" class="p-3 rounded-lg hover:bg-indigo-800 flex items-center gap-3 transition">
+                    <span class="text-xl">🛡️</span> 
+                    <span v-if="isSidebarOpen" class="font-medium text-sm">Comptes Administrateurs</span>
+                </Link>
+
+                <!-- Cas d'utilisation: Configurer établissements et filières -->
+                <Link href="#" class="p-3 rounded-lg hover:bg-indigo-800 flex items-center gap-3 transition">
+                    <span class="text-xl">🏢</span> 
+                    <span v-if="isSidebarOpen" class="font-medium text-sm">Établissements & Filières</span>
+                </Link>
+
+                <!-- Cas d'utilisation: Gérer les sessions -->
+                <Link href="#" class="p-3 rounded-lg hover:bg-indigo-800 flex items-center gap-3 transition">
+                    <span class="text-xl">📅</span> 
+                    <span v-if="isSidebarOpen" class="font-medium text-sm">Sessions d'Inscription</span>
+                </Link>
             </nav>
         </aside>
 
         <!-- Zone du contenu principal -->
         <div class="flex-1 flex flex-col overflow-hidden">
             <header class="h-16 bg-white shadow-sm flex items-center px-6 justify-between">
-                <button @click="isSidebarOpen = !isSidebarOpen" class="text-gray-500">☰</button>
-                <div class="text-sm text-gray-600">Super ADMIN</div>
+                <button @click="isSidebarOpen = !isSidebarOpen" class="text-gray-500 hover:text-indigo-900 transition">
+                    ☰
+                </button>
+                <div class="flex items-center gap-3">
+                    <div class="text-sm font-semibold text-gray-700">Super Administrateur</div>
+                </div>
             </header>
             
-            <main class="flex-1 overflow-x-hidden overflow-y-auto p-6">
-                <!-- Les futures pages du Super admin seront ici -->
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
+                <!-- Les pages Vue -->
                 <slot />
             </main>
         </div>

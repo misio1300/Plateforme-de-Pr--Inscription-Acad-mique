@@ -37,6 +37,8 @@ Route::middleware(['auth', 'role:SUPERADMIN'])->prefix('superadmin')->name('supe
 
    Route::patch('/filieres/{filiere}/toggle', [FiliereController::class, 'toggleStatus'])->name('filieres.toggle');
 
+   Route::put('/filieres/{filiere}', [FiliereController::class, 'update'])->name('filieres.update');
+
    Route::delete('/filieres/{filiere}', [FiliereController::class, 'destroy'])->name('filieres.destroy');
 
 

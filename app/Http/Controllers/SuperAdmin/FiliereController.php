@@ -64,7 +64,12 @@ class FiliereController extends Controller
      */
     public function update(Request $request, Filiere $filiere)
     {
-        //
+        $validated = $request->validate([
+            'nom' => 'required|string|max:255',
+        ]);
+
+        $filiere->update($validated);
+        return back();
     }
 
     /**

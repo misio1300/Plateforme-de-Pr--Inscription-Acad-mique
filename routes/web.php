@@ -3,6 +3,8 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SuperAdmin\EtablissementController;
+use App\Http\Controllers\SuperAdmin\FiliereController;
 use Inertia\Inertia;
 
 Route::get('/', function () {
@@ -14,7 +16,35 @@ Route::get('/', function () {
     ]);
 });
 
-Route::get('/dashboard', function () {
+Route::middleware(['auth', 'role:SUPERADMIN'])->prefix('superadmin')->name('superadmin.')->group(function(){
+
+   //gestion etablissements
+   Route::get('/etablissements', [EtablissementController::class, 'index'])->name('etablissements.index'); 
+
+   Route::post('/etablissements', [EtablissementController::class, 'store'])->name('etablissements.store');
+
+   Route::put('/etablissements/{etablissement}', [EtablissementController::class, 'update'])->name('etablissements.update');
+
+   Route::patch('etablissements/{etablissement}/toggle', [EtablissementController::class, 'toggleStatus'])->name('etablissements.toggle');
+
+   Route::delete('/etablissements/{etablissement}', [EtablissementController::class, 'destroy'])->name('etablissements.destroy');
+
+   //gestion filieres
+
+   Route::get('/etablissements/{etablissement}/filieres', [FiliereController::class, 'index'])->name('filieres.index');
+
+   Route::post('/etablissements/{etablissement}/filieres', [FiliereController::class, 'store'])->name('filieres.store');
+
+   Route::patch('/filieres/{filiere}/toggle', [FiliereController::class, 'toggleStatus'])->name('filieres.toggle');
+
+   Route::delete('/filieres/{filiere}', [FiliereController::class, 'destroy'])->name('filieres.destroy');
+   
+
+});
+
+
+
+/*Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -22,6 +52,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
+});*/
 
 require __DIR__.'/auth.php';

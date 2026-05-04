@@ -17,8 +17,19 @@ class EtablissementFactory extends Factory
      */
     public function definition(): array
     {
+        $prefixe = fake()->randomElement(['Faculté des', 'Institut Supérieur de', 'École Nationale de']);
+        $area = fake()->randomElement(['Sciences', 'Techniques', 'Lettres', 'Médecine', 'Droit', 'Musiques', 'Cuisine', 'Arts']);
         return [
-            //
+            'nom' => $prefixe . ' ' . $area,
+            'code' => fake()->randomElement([
+                'FSTS',
+                'FSJS',
+                'ENCG',
+                'AAV',
+                'EENB',
+                'ENSA'
+            ]),
+            'logo' => fake()->imageUrl(),
         ];
     }
 }

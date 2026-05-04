@@ -18,7 +18,15 @@ class FiliereFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'nom' => fake()->randomElement([
+                'Génie Informatique',
+                'Sciences Infirmières',
+                'Gestion des Entreprises',
+                'Droit Public',
+                'Médecine Générale',
+                'Agronomie'
+            ]),
+
         ];
     }
 }

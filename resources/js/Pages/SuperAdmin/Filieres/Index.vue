@@ -131,13 +131,23 @@ const deleteFiliere = (id) => {
                         <td class="px-6 py-4 text-sm font-medium text-gray-900">
                             {{ filiere.nom }}
                         </td>
-                        <td class="px-6 py-4 text-center">
-                            <!-- ... status badge ... -->
+                        <td class="px-6 py-4 whitespace-nowrap text-center">
+                            <button
+                                @click="toggleFiliere(filiere.id)"
+                                :class="
+                                    filiere.est_actif
+                                        ? 'bg-green-50 text-green-900 border-green-200'
+                                        : 'bg-gray-100 text-gray-500 border-gray-200'
+                                "
+                                class="px-4 py-1 rounded-full text-[10px] font-black uppercase border transition hover:opacity-80"
+                            >
+                                {{ filiere.est_actif ? "Active" : "Inactive" }}
+                            </button>
                         </td>
                         <td class="px-6 py-4 text-right text-sm font-medium">
                             <button
                                 @click="openEditModal(filiere)"
-                                class="text-indigo-600 hover:text-indigo-900 font-bold mr-4 transition"
+                                class="text-indigo-400 hover:text-indigo-900 font-bold mr-4 transition"
                             >
                                 Modifier
                             </button>

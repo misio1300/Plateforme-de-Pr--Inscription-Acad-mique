@@ -8,7 +8,7 @@ const isSidebarOpen = ref(true);
 <template>
     <div class="flex h-screen bg-gray-100">
         <!-- Sidebar lateral (SuperAdmin) -->
-        <aside :class="isSidebarOpen ? 'w-64' : 'w-20'" class="bg-indigo-900 text-white transition-all duration-300 shadow-xl">
+        <aside :class="isSidebarOpen ? 'w-64' : 'w-20'" class="bg-slate-800 text-white transition-all duration-300 shadow-xl">
             <div class="p-4 font-bold text-sm border-b border-indigo-800 flex items-center justify-center h-16 text-center">
                 <span v-if="isSidebarOpen" class="tracking-widest uppercase">Pré-inscription</span>
                 <span v-else>PI</span>
@@ -17,7 +17,7 @@ const isSidebarOpen = ref(true);
             <!-- Navigation basée sur les cas d'utilisation -->
             <nav class="mt-6 flex flex-col gap-2 px-2">
                 <!-- Cas d'utilisation: Consulter les statistiques globales -->
-                <Link href="#" class="p-3 rounded-lg hover:bg-indigo-800 flex items-center gap-3 transition">
+                <Link :href="route('superadmin.dashboard.index')" class="p-3 rounded-lg hover:bg-indigo-800 flex items-center gap-3 transition">
                     <span class="text-xl"></span> 
                     <span v-if="isSidebarOpen" class="font-medium text-sm">Statistiques Globales</span>
                 </Link>
@@ -32,12 +32,6 @@ const isSidebarOpen = ref(true);
                 <Link :href="route('superadmin.etablissements.index')" class="p-3 rounded-lg hover:bg-indigo-800 flex items-center gap-3 transition">
                     <span class="text-xl"></span> 
                     <span v-if="isSidebarOpen" class="font-medium text-sm">Établissements & Filières</span>
-                </Link>
-
-                <!-- Cas d'utilisation: Gérer les sessions -->
-                <Link href="#" class="p-3 rounded-lg hover:bg-indigo-800 flex items-center gap-3 transition">
-                    <span class="text-xl"></span> 
-                    <span v-if="isSidebarOpen" class="font-medium text-sm">Sessions d'Inscription</span>
                 </Link>
             </nav>
         </aside>

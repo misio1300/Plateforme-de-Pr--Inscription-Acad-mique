@@ -137,7 +137,7 @@ const deleteAdmin = (id) => {
                         <td class="px-6 py-4 text-right text-sm font-medium">
                             <button
                                 @click="openEditModal(admin)"
-                                class="text-indigo-600 hover:text-indigo-900 mr-4 font-bold"
+                                class="text-indigo-400 hover:text-indigo-900 mr-4 font-bold"
                             >
                                 Modifier
                             </button>

@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SuperAdmin\EtablissementController;
 use App\Http\Controllers\SuperAdmin\FiliereController;
 use App\Http\Controllers\SuperAdmin\AdminAccountController;
+use App\Http\Controllers\SuperAdmin\DashboardController;
 use Inertia\Inertia;
 
 Route::get('/', function () {
@@ -18,6 +19,11 @@ Route::get('/', function () {
 });
 
 Route::middleware(['auth', 'role:SUPERADMIN'])->prefix('superadmin')->name('superadmin.')->group(function () {
+
+
+    //dashboard
+
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
 
     //gestion etablissements
 
@@ -50,8 +56,9 @@ Route::middleware(['auth', 'role:SUPERADMIN'])->prefix('superadmin')->name('supe
     Route::post('/admins', [AdminAccountController::class, 'store'])->name('admins.store');
 
     Route::put('/admins/{admin}', [AdminAccountController::class, 'update'])->name('admins.update');
-    
+
     Route::delete('/admins/{admin}', [AdminAccountController::class, 'destroy'])->name('admins.destroy');
+
 });
 
 

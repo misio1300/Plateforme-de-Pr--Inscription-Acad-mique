@@ -143,13 +143,13 @@ const deleteEtab = (id) => {
                     <div class="mt-6 flex flex-wrap gap-2 border-t pt-4">
                         <Link
                             :href="route('superadmin.filieres.index', etab.id)"
-                            class="text-xs bg-indigo-50 text-indigo-700 px-3 py-2 rounded-md hover:bg-indigo-100 font-semibold transition"
+                            class="text-xs bg-indigo-10 text-indigo-700 px-3 py-2 rounded-md hover:bg-indigo-100 font-semibold transition"
                         >
                             Lister Filières
                         </Link>
                         <button
                             @click="openEditModal(etab)"
-                            class="text-xs bg-gray-50 text-gray-600 px-3 py-2 rounded-md hover:bg-gray-100 font-semibold transition"
+                            class="text-xs bg-gray-10 text-gray-600 px-3 py-2 rounded-md hover:bg-gray-100 font-semibold transition"
                         >
                             Modifier
                         </button>

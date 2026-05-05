@@ -15,6 +15,10 @@ class Etablissement extends Model
         'est_actif' => 'boolean',
     ];
 
+    public function users()
+{
+    return $this->hasMany(User::class);
+}
     public function filieres()
     {
         return $this->hasMany(Filiere::class);

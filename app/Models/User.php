@@ -16,13 +16,18 @@ class User extends Authenticatable
 
     use HasFactory, Notifiable;
 
-    protected $fillable = ['nom', 'prenom', 'email', 'password', 'role'];
+    protected $fillable = ['nom', 'prenom', 'email', 'password', 'role', 'etablissement_id'];
 
     protected $hidden = ['password', 'remember_token'];
 
     public function hasRole(string $role): bool
     {
         return $this->role->value === $role;
+    }
+
+    public function etablissement()
+    {
+        return $this->belongsTo(Etablissement::class);
     }
 
     protected function casts(): array

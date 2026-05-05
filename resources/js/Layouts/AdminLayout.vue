@@ -18,25 +18,25 @@ const isSidebarOpen = ref(true);
             <nav class="mt-6 flex flex-col gap-2 px-2">
                 <!-- Cas d'utilisation: Consulter les statistiques globales -->
                 <Link href="#" class="p-3 rounded-lg hover:bg-indigo-800 flex items-center gap-3 transition">
-                    <span class="text-xl">📊</span> 
+                    <span class="text-xl"></span> 
                     <span v-if="isSidebarOpen" class="font-medium text-sm">Statistiques Globales</span>
                 </Link>
 
                 <!-- Cas d'utilisation: Gérer les comptes admin -->
-                <Link href="#" class="p-3 rounded-lg hover:bg-indigo-800 flex items-center gap-3 transition">
-                    <span class="text-xl">🛡️</span> 
+                <Link :href="route('superadmin.admins.index')" class="p-3 rounded-lg hover:bg-indigo-800 flex items-center gap-3 transition">
+                    <span class="text-xl"></span> 
                     <span v-if="isSidebarOpen" class="font-medium text-sm">Comptes Administrateurs</span>
                 </Link>
 
                 <!-- Cas d'utilisation: Configurer établissements et filières -->
-                <Link href="#" class="p-3 rounded-lg hover:bg-indigo-800 flex items-center gap-3 transition">
-                    <span class="text-xl">🏢</span> 
+                <Link :href="route('superadmin.etablissements.index')" class="p-3 rounded-lg hover:bg-indigo-800 flex items-center gap-3 transition">
+                    <span class="text-xl"></span> 
                     <span v-if="isSidebarOpen" class="font-medium text-sm">Établissements & Filières</span>
                 </Link>
 
                 <!-- Cas d'utilisation: Gérer les sessions -->
                 <Link href="#" class="p-3 rounded-lg hover:bg-indigo-800 flex items-center gap-3 transition">
-                    <span class="text-xl">📅</span> 
+                    <span class="text-xl"></span> 
                     <span v-if="isSidebarOpen" class="font-medium text-sm">Sessions d'Inscription</span>
                 </Link>
             </nav>

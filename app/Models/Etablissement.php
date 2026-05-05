@@ -19,4 +19,8 @@ class Etablissement extends Model
     {
         return $this->hasMany(Filiere::class);
     }
+    public function admin()
+    {
+        return $this->hasOne(User::class)->where('role', 'ADMIN');
+    }
 }

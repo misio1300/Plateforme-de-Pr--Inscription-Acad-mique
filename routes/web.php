@@ -5,6 +5,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SuperAdmin\EtablissementController;
 use App\Http\Controllers\SuperAdmin\FiliereController;
+use App\Http\Controllers\SuperAdmin\AdminAccountController;
 use Inertia\Inertia;
 
 Route::get('/', function () {
@@ -16,32 +17,41 @@ Route::get('/', function () {
     ]);
 });
 
-Route::middleware(['auth', 'role:SUPERADMIN'])->prefix('superadmin')->name('superadmin.')->group(function(){
+Route::middleware(['auth', 'role:SUPERADMIN'])->prefix('superadmin')->name('superadmin.')->group(function () {
 
-   //gestion etablissements
-   Route::get('/etablissements', [EtablissementController::class, 'index'])->name('etablissements.index'); 
+    //gestion etablissements
 
-   Route::post('/etablissements', [EtablissementController::class, 'store'])->name('etablissements.store');
+    Route::get('/etablissements', [EtablissementController::class, 'index'])->name('etablissements.index');
 
-   Route::put('/etablissements/{etablissement}', [EtablissementController::class, 'update'])->name('etablissements.update');
+    Route::post('/etablissements', [EtablissementController::class, 'store'])->name('etablissements.store');
 
-   Route::patch('etablissements/{etablissement}/toggle', [EtablissementController::class, 'toggleStatus'])->name('etablissements.toggle');
+    Route::put('/etablissements/{etablissement}', [EtablissementController::class, 'update'])->name('etablissements.update');
 
-   Route::delete('/etablissements/{etablissement}', [EtablissementController::class, 'destroy'])->name('etablissements.destroy');
+    Route::patch('etablissements/{etablissement}/toggle', [EtablissementController::class, 'toggleStatus'])->name('etablissements.toggle');
 
-   //gestion filieres
+    Route::delete('/etablissements/{etablissement}', [EtablissementController::class, 'destroy'])->name('etablissements.destroy');
 
-   Route::get('/etablissements/{etablissement}/filieres', [FiliereController::class, 'index'])->name('filieres.index');
+    //gestion filieres
 
-   Route::post('/etablissements/{etablissement}/filieres', [FiliereController::class, 'store'])->name('filieres.store');
+    Route::get('/etablissements/{etablissement}/filieres', [FiliereController::class, 'index'])->name('filieres.index');
 
-   Route::patch('/filieres/{filiere}/toggle', [FiliereController::class, 'toggleStatus'])->name('filieres.toggle');
+    Route::post('/etablissements/{etablissement}/filieres', [FiliereController::class, 'store'])->name('filieres.store');
 
-   Route::put('/filieres/{filiere}', [FiliereController::class, 'update'])->name('filieres.update');
+    Route::patch('/filieres/{filiere}/toggle', [FiliereController::class, 'toggleStatus'])->name('filieres.toggle');
 
-   Route::delete('/filieres/{filiere}', [FiliereController::class, 'destroy'])->name('filieres.destroy');
+    Route::put('/filieres/{filiere}', [FiliereController::class, 'update'])->name('filieres.update');
 
+    Route::delete('/filieres/{filiere}', [FiliereController::class, 'destroy'])->name('filieres.destroy');
 
+    //gestion admins etab
+
+    Route::get('/admins', [AdminAccountController::class, 'index'])->name('admins.index');
+
+    Route::post('/admins', [AdminAccountController::class, 'store'])->name('admins.store');
+
+    Route::put('/admins/{admin}', [AdminAccountController::class, 'update'])->name('admins.update');
+    
+    Route::delete('/admins/{admin}', [AdminAccountController::class, 'destroy'])->name('admins.destroy');
 });
 
 
@@ -56,4 +66,4 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

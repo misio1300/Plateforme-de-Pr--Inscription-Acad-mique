@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
-use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SuperAdmin\EtablissementController;
 use App\Http\Controllers\SuperAdmin\FiliereController;
@@ -9,14 +8,6 @@ use App\Http\Controllers\SuperAdmin\AdminAccountController;
 use App\Http\Controllers\SuperAdmin\DashboardController;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
-});
 
 Route::middleware(['auth', 'role:SUPERADMIN'])->prefix('superadmin')->name('superadmin.')->group(function () {
 
@@ -62,11 +53,26 @@ Route::middleware(['auth', 'role:SUPERADMIN'])->prefix('superadmin')->name('supe
 });
 
 
+Route::middleware(['auth', 'role:ADMIN'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', function () {
+        return Inertia::render('Admin/Dashboard');
+    })->name('dashboard');
+});
 
-Route::get('/dashboard', function () {
+
+Route::middleware(['auth', 'role:CANDIDAT'])->prefix('candidat')->name('candidat.')->group(function () {
+
+    Route::get('/dashboard', function () {
+        return Inertia::render('Candidat/Dashboard');
+    })->name('dashboard');
+});
+
+
+
+/*Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
-
+*/
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

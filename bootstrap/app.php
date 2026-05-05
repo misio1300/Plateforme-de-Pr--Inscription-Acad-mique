@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => CheckRole::class,
             'check.session' => CheckActiveSession::class,
+            'guest.custom' => \App\Http\Middleware\RedirectIfAuthenticatedCustom::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

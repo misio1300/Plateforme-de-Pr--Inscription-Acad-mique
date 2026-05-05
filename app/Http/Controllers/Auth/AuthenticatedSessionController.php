@@ -13,10 +13,8 @@ use Inertia\Response;
 
 class AuthenticatedSessionController extends Controller
 {
-    /**
-     * Display the login view.
-     */
-    public function create(): Response
+
+    public function create(): Response|RedirectResponse
     {
         return Inertia::render('Auth/Login', [
             'canResetPassword' => Route::has('password.request'),
@@ -24,16 +22,25 @@ class AuthenticatedSessionController extends Controller
         ]);
     }
 
-    /**
-     * Handle an incoming authentication request.
-     */
+
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $user = Auth::user();
+
+        return redirect()->intended($this->getRedirectRoute($user->role->value));
+    }
+
+    protected function getRedirectRoute(string $role): string
+    {
+        return match ($role) {
+            'SUPERADMIN' => route('superadmin.dashboard.index'),
+            'ADMIN' => route('admin.dashboard'),
+            default => route('candidat.dashboard'),
+        };
     }
 
     /**

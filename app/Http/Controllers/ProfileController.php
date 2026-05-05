@@ -13,12 +13,11 @@ use Inertia\Response;
 
 class ProfileController extends Controller
 {
-    /**
-     * Display the user's profile form.
-     */
+
     public function edit(Request $request): Response
     {
-        return Inertia::render('Profile/Edit', [
+        $user = Auth::user();
+        return Inertia::render($this->getViewPath($user->role->value), [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => session('status'),
         ]);
@@ -37,7 +36,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit');
+        return Redirect::route('profile.edit')->with('status', 'profile-updated');;
     }
 
     /**
@@ -59,5 +58,14 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return Redirect::to('/');
+    }
+    protected function getViewPath(string $role) : string
+    {
+        return match($role)
+        {
+            'SUPERADMIN' => 'SuperAdmin/Edit',
+            'ADMIN' => 'Admin/Edit',
+            default => 'Candidat/Edit',
+        };
     }
 }

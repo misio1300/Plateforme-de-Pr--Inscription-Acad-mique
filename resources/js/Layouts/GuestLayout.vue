@@ -9,7 +9,11 @@ import { Link } from '@inertiajs/vue3';
     >
         <div>
             <Link href="/">
-                <ApplicationLogo class="h-20 w-20 fill-current text-gray-500" />
+                <img
+                src="https://www.uh1.ac.ma/wp-content/uploads/2021/04/loogo.png"
+                class="w-full h-full object-cover"
+                alt="University"
+            />
             </Link>
         </div>
 

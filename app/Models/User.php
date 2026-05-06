@@ -27,7 +27,12 @@ class User extends Authenticatable
 
     public function etablissement()
     {
-        return $this->belongsTo(Etablissement::class);
+        return $this->belongsTo(Etablissement::class, 'etablissement_id');
+    }
+
+    public function candidature()
+    {
+        return $this->hasOne(Candidature::class);
     }
 
     protected function casts(): array

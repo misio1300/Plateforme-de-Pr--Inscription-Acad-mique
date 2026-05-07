@@ -6,6 +6,7 @@ use App\Http\Controllers\SuperAdmin\EtablissementController;
 use App\Http\Controllers\SuperAdmin\FiliereController;
 use App\Http\Controllers\SuperAdmin\AdminAccountController;
 use App\Http\Controllers\SuperAdmin\DashboardController;
+use App\Http\Controllers\Candidat\CandidatureController;
 use Inertia\Inertia;
 
 
@@ -49,11 +50,11 @@ Route::middleware(['auth', 'role:SUPERADMIN'])->prefix('superadmin')->name('supe
     Route::put('/admins/{admin}', [AdminAccountController::class, 'update'])->name('admins.update');
 
     Route::delete('/admins/{admin}', [AdminAccountController::class, 'destroy'])->name('admins.destroy');
-
 });
 
 
 Route::middleware(['auth', 'role:ADMIN'])->prefix('admin')->name('admin.')->group(function () {
+    
     Route::get('/dashboard', function () {
         return Inertia::render('Admin/Dashboard');
     })->name('dashboard');
@@ -62,9 +63,13 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('admin')->name('admin.')->grou
 
 Route::middleware(['auth', 'role:CANDIDAT'])->prefix('candidat')->name('candidat.')->group(function () {
 
-    Route::get('/dashboard', function () {
-        return Inertia::render('Candidat/Dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [CandidatureController::class, 'index'])->name('dashboard');
+
+    Route::post('/candidature', [CandidatureController::class, 'store'])->name('candidature.store');
+
+    Route::match(['put', 'patch'], '/candidature/{candidature}', [CandidatureController::class, 'update'])->name('candidature.update');
+
+    Route::delete('/candidature/{candidature}', [CandidatureController::class, 'destroy'])->name('candidature.destroy');
 });
 
 

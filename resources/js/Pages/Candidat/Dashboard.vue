@@ -1,31 +1,50 @@
 <script setup>
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { ref } from 'vue';
 import CandidatLayout from '@/Layouts/CandidatLayout.vue';
-import { Head } from '@inertiajs/vue3';
+import SelectionView from './Partials/SelectionView.vue';
+import TrackingView from './Partials/TrackingView.vue';
+import CandidatureModal from './Partials/CandidatureModal.vue';
+
+const props = defineProps({
+    mode: String,
+    etablissements: Array,
+    candidature: Object,
+    programme: Object
+});
+
+const isModalOpen = ref(false);
+const selectedFiliere = ref(null);
+
+const openRegistration = (filiere) => {
+    selectedFiliere.value = filiere;
+    isModalOpen.value = true;
+};
 </script>
 
 <template>
-    <Head title="Dashboard" />
-
     <CandidatLayout>
-        <template #header>
-            <h2
-                class="text-xl font-semibold leading-tight text-gray-800"
-            >
-                Dashboard
-            </h2>
-        </template>
-
         <div class="py-12">
-            <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                <div
-                    class="overflow-hidden bg-white shadow-sm sm:rounded-lg"
-                >
-                    <div class="p-6 text-gray-900">
-                        Candidat logged in!
-                    </div>
-                </div>
+            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+                
+                <SelectionView 
+                    v-if="mode === 'SELECTION'" 
+                    :etablissements="etablissements" 
+                    @select="openRegistration"
+                />
+
+                <TrackingView 
+                    v-else 
+                    :candidature="candidature" 
+                    :programme="programme"
+                />
+
             </div>
         </div>
+
+        <CandidatureModal 
+            :show="isModalOpen" 
+            :filiere="selectedFiliere"
+            @close="isModalOpen = false"
+        />
     </CandidatLayout>
 </template>

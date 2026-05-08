@@ -9,23 +9,26 @@ import PrimaryButton from "@/Components/PrimaryButton.vue";
 const props = defineProps({
     show: Boolean,
     filiere: Object,
+    candidature: Object,
 });
 
 const emit = defineEmits(["close"]);
 
 const form = useForm({
     filiere_id: null,
-    code_massar: "",
-    cin: "",
-    annee_bac: new Date().getFullYear(),
-    serie_bac: "",
-    moyenne_bac: null,
-    date_naissance: "",
-    lieu_naissance: "",
-    nationalite: "Marocaine",
-    sexe: "M",
-    telephone: "",
-    ville_residence: "",
+    code_massar: props.candidature?.code_massar ?? "",
+    cin: props.candidature?.cin ?? "",
+    date_naissance: props.candidature?.date_naissance
+        ? props.candidature.date_naissance.split("T")[0]
+        : "",
+    annee_bac: props.candidature?.annee_bac?.toString() ?? new Date().getFullYear(),
+    serie_bac: props.candidature?.serie_bac ?? "Sciences Physiques",
+    moyenne_bac: props.candidature?.moyenne_bac?.toString() ?? "",
+    telephone: props.candidature?.telephone ?? "",
+    lieu_naissance: props.candidature?.lieu_naissance ?? "",
+    nationalite: props.candidature?.nationalite ?? "Marocaine",
+    sexe: props.candidature?.sexe ?? "M",
+    ville_residence: props.candidature?.ville_residence ?? "",
 
     doc_cin: null,
     doc_bac: null,
@@ -33,15 +36,25 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.filiere_id = props.filiere.id;
-
-    form.post(route("candidat.candidature.store"), {
-        preserveScroll: true,
-        onSuccess: () => {
-            form.reset();
-            emit("close");
-        },
-    });
+    if (props.candidature) {
+        form.transform((data) => ({
+            ...data,
+            _method: "PATCH",
+        })).post(route("candidat.candidature.update", props.candidature.id), {
+            forceFormData: true,
+            onSuccess: () => {
+                emit("close");
+            },
+        });
+    } else {
+        form.filiere_id = props.filiere.id;
+        form.post(route("candidat.candidature.store"), {
+            onSuccess: () => {
+                form.reset();
+                emit("close");
+            },
+        });
+    }
 };
 
 const closeModal = () => {
@@ -289,11 +302,7 @@ const closeModal = () => {
                         :class="{ 'opacity-25': form.processing }"
                         :disabled="form.processing"
                     >
-                        {{
-                            form.processing
-                                ? "Envoi..."
-                                : "Confirmer la Candidature"
-                        }}
+                        {{ props.candidature ? "Enregistrer les modifications" : "Confirmer la Candidature" }}
                     </PrimaryButton>
                 </div>
             </form>

@@ -1,6 +1,6 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { Link } from "@inertiajs/vue3";
+import { ref } from "vue";
 
 // État pour le menu mobile
 const showingNavigationDropdown = ref(false);
@@ -13,13 +13,33 @@ const showingNavigationDropdown = ref(false);
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-16 items-center">
                     <div class="flex items-center gap-4">
-                        <span class="font-bold text-lg tracking-wider">PLATEFORME PRÉ-INSCRIPTION</span>
+                        <span class="font-bold text-lg tracking-wider"
+                            >PLATEFORME PRÉ-INSCRIPTION</span
+                        >
                     </div>
-                    
+
                     <div class="hidden sm:flex items-center space-x-4">
-                        <span class="text-indigo-200 text-sm italic">Session: 2026/2027</span>
+                        <span class="text-indigo-200 text-sm italic"
+                            >Session: 2026/2027</span
+                        >
                         <div class="h-8 w-px bg-indigo-700 mx-2"></div>
-                        <button class="hover:text-indigo-300 transition">Sortir</button>
+                        <div class="flex items-center space-x-4">
+                            <Link
+                                :href="route('profile.edit')"
+                                class="text-xs font-black uppercase text-gray-500 hover:text-indigo-600 transition-colors italic"
+                            >
+                                Mon Profil
+                            </Link>
+
+                            <Link
+                                :href="route('logout')"
+                                method="post"
+                                as="button"
+                                class="text-xs font-black uppercase text-red-500 hover:text-red-700 transition-colors italic"
+                            >
+                                Déconnexion
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -33,7 +53,9 @@ const showingNavigationDropdown = ref(false);
 
         <!-- Contenu des phases -->
         <main class="max-w-7xl mx-auto pb-12 px-4 sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border border-gray-200">
+            <div
+                class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border border-gray-200"
+            >
                 <slot />
             </div>
         </main>

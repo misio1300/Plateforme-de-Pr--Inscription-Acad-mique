@@ -8,14 +8,13 @@ import CandidatureModal from '@/Pages/Candidat/Partials/CandidatureModal.vue';
 const isModalOpen = ref(false);
 const selectedFiliere = ref(null);
 
-const openRegistration = (filiere) => {
-    selectedFiliere.value = filiere;
+const openModal = (filiere = null) => {
+    selectedFiliere.value = filiere || props.candidature?.filiere;
     isModalOpen.value = true;
 };
 
 const closeModal = () => {
     isModalOpen.value = false;
-    selectedFiliere.value = null;
 };
 
 const props = defineProps({
@@ -50,13 +49,15 @@ const resetSelection = () => selectedEtab.value = null;
                         @select-etab="selectEtab"
                         @back="resetSelection"
 
-                        @select-filiere="openRegistration"
+                        @select-filiere="openModal"
                     />
                 </div>
 
                 
                 <div v-else>
-                    <TrackingView :candidature="candidature" :programme="programme" />
+                    <TrackingView :candidature="candidature" 
+                        :programme="programme" 
+                        @request-edit="openModal()" />
                 </div>
 
             </div>
@@ -64,6 +65,7 @@ const resetSelection = () => selectedEtab.value = null;
         <CandidatureModal 
             :show="isModalOpen" 
             :filiere="selectedFiliere"
+            :candidature="candidature"
             @close="closeModal"
         />
     </CandidatLayout>

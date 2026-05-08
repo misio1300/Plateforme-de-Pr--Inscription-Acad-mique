@@ -46,8 +46,8 @@ class CandidatureController extends Controller
             'cin' => 'required|string|max:15',
             'date_naissance' => 'required|date',
             'lieu_naissance' => 'required|string',
-            'nationalite' => 'required|string',    
-            'sexe' => 'required|in:M,F',           
+            'nationalite' => 'required|string',
+            'sexe' => 'required|in:M,F',
             'ville_residence' => 'required|string',
             'annee_bac' => 'required|integer|min:2020|max:' . date('Y'),
             'serie_bac' => 'required|string',
@@ -72,8 +72,44 @@ class CandidatureController extends Controller
         return redirect()->route('candidat.dashboard')->with('success', 'Votre candidature a été soumise avec succès !');
     }
 
+    public function update(Request $request, Candidature $candidature)
+    {
+        if ($candidature->user_id !== Auth::id()) abort(403);
+
+        if (!in_array($candidature->statut, [CandidatureStatut::SOUMIS, CandidatureStatut::CORRECTION])) {
+            return back()->with('error', 'Modification impossible à ce stade.');
+        }
+
+        $validated = $request->validate([
+            'code_massar' => 'required|string|size:10',
+            'cin' => 'required|string|max:15',
+            'date_naissance' => 'required|date',
+            'lieu_naissance' => 'required|string',
+            'nationalite' => 'required|string',
+            'sexe' => 'required|in:M,F',
+            'ville_residence' => 'required|string',
+            'annee_bac' => 'required|integer|min:2020|max:' . date('Y'),
+            'serie_bac' => 'required|string',
+            'moyenne_bac' => 'required|numeric|between:10,20',
+            'telephone' => 'required|string',
+
+            'doc_cin' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
+            'doc_bac' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
+            'doc_releve' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
+        ]);
+
+        $candidature->update($validated);
+
+        if ($request->hasFile('doc_cin')) $this->uploadDocument($candidature, $request->file('doc_cin'), 'CIN');
+        if ($request->hasFile('doc_bac')) $this->uploadDocument($candidature, $request->file('doc_bac'), 'BAC');
+        if ($request->hasFile('doc_releve')) $this->uploadDocument($candidature, $request->file('doc_releve'), 'RELEVE_NOTES');
+
+        return redirect()->route('candidat.dashboard')->with('success', 'Votre candidature a été mise à jour !');
+    }
+
     private function uploadDocument($candidature, $file, $type)
     {
+        $candidature->documents()->where('type', $type)->delete();
         $path = $file->store("candidatures/{$candidature->id}", 'public');
         $candidature->documents()->create([
             'type' => $type,

@@ -7,6 +7,12 @@ const props = defineProps({
     programme: Object,
 });
 
+const emit = defineEmits(["request-edit"]);
+
+const canEdit = computed(() => {
+    return ["SOUMIS", "CORRECTION"].includes(props.candidature.statut);
+});
+
 const form = useForm({});
 
 const steps = [
@@ -18,7 +24,7 @@ const steps = [
 const currentStepIndex = computed(() => {
     const status = props.candidature.statut;
     if (status === "SOUMIS") return 0;
-    if (status === "EN_VERIFICATION") return 1;
+    if (status === "EN_VERIFICATION" || status === "CORRECTION") return 1;
     if (status === "VALIDE" || status === "REJETE") return 2;
     return 0;
 });
@@ -118,6 +124,17 @@ const cancelCandidature = () => {
                 </div>
             </div>
         </div>
+        <div class="space-y-6 animate-in fade-in duration-700">
+            <div class="space-y-4">
+                <button
+                    v-if="canEdit"
+                    @click="$emit('request-edit')"
+                    class="w-full p-4 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase italic hover:bg-indigo-700 transition-all flex items-center justify-center shadow-lg shadow-indigo-100"
+                >
+                    <i class="fas fa-edit mr-2"></i> Modifier mon Dossier
+                </button>
+            </div>
+        </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2 space-y-6">
@@ -194,11 +211,37 @@ const cancelCandidature = () => {
                     <h3 class="font-black italic uppercase text-sm mb-2">
                         Note Importante
                     </h3>
-                    <p class="text-[10px] opacity-80 leading-relaxed uppercase">
-                        Votre dossier est actuellement en cours de traitement.
-                        Une notification vous sera envoyée dès qu'un
-                        administrateur aura validé vos documents.
-                    </p>
+                    <div v-if="candidature.statut === 'SOUMIS'">
+                        <p
+                            class="text-[10px] opacity-80 leading-relaxed uppercase"
+                        >
+                            Votre dossier est soumise. Une notification vous
+                            sera envoyée dès qu'un administrateur aura validé
+                            vos documents.
+                        </p>
+                    </div>
+                    <div v-if="candidature.statut === 'EN_VERIFICATION'">
+                        <p
+                            class="text-[10px] opacity-80 leading-relaxed uppercase"
+                        >
+                            Votre dossier est actuellement en cours de
+                            traitement. Une notification vous sera envoyée dès
+                            qu'un administrateur aura validé vos documents.
+                        </p>
+                    </div>
+                    <div v-if="candidature.statut === 'CORRECTION'">
+                        <p class="text-[10px] opacity-80 font-bold uppercase">
+                            L'administrateur a demandé des modifications sur
+                            votre dossier. Veuillez cliquer sur "Modifier" pour
+                            corriger vos informations ou documents.
+                        </p>
+                    </div>
+                    <div v-if="candidature.statut === 'VALIDE'">
+                        L'administrateur a validé votre dossier. Veuillez télécharger l'attestation de dépôt du dossier.
+                    </div>
+                    <div v-if="candidature.statut === 'REJETE'">
+                        Votre dossier a été rejeté. Veuillez consulter le motif du rejet.
+                    </div>
                 </div>
             </div>
         </div>

@@ -135,6 +135,64 @@ const cancelCandidature = () => {
                 </button>
             </div>
         </div>
+        <div
+            v-if="
+                candidature.statut === 'CORRECTION' ||
+                candidature.statut === 'REJETE'
+            "
+            class="mb-6 p-4 rounded-xl border-l-4 shadow-sm"
+            :class="
+                candidature.statut === 'CORRECTION'
+                    ? 'bg-amber-50 border-amber-500'
+                    : 'bg-red-50 border-red-500'
+            "
+        >
+            <div class="flex">
+                <i
+                    :class="[
+                        'fas',
+                        candidature.statut === 'CORRECTION'
+                            ? 'fa-tools text-amber-600'
+                            : 'fa-times-circle text-red-600',
+                        'mt-1 mr-3 text-lg',
+                    ]"
+                ></i>
+                <div>
+                    <h4
+                        class="text-sm font-black uppercase italic"
+                        :class="
+                            candidature.statut === 'CORRECTION'
+                                ? 'text-amber-800'
+                                : 'text-red-800'
+                        "
+                    >
+                        {{
+                            candidature.statut === "CORRECTION"
+                                ? "Notes de Correction"
+                                : "Motif du Rejet"
+                        }}
+                    </h4>
+                    <p
+                        class="text-xs font-bold mt-1 text-gray-700 leading-relaxed"
+                    >
+                        {{
+                            candidature.motif_rejet ||
+                            "Aucun détail supplémentaire fourni par l'administration."
+                        }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div v-if="candidature.statut === 'VALIDE'" class="mb-6">
+            <a
+                :href="route('candidat.candidature.download', candidature.id)"
+                target="_blank" class="w-full p-6 bg-green-600 text-white rounded-2xl font-black text-sm uppercase italic hover:bg-green-700 transition-all flex items-center justify-center shadow-lg shadow-green-100"
+            >
+                <i class="fas fa-file-download mr-3 text-xl"></i>
+                Télécharger L'ATTESTATION DE DÉPÔT DE DOSSIER (PDF)
+            </a>
+        </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2 space-y-6">
@@ -229,18 +287,9 @@ const cancelCandidature = () => {
                             qu'un administrateur aura validé vos documents.
                         </p>
                     </div>
-                    <div v-if="candidature.statut === 'CORRECTION'">
-                        <p class="text-[10px] opacity-80 font-bold uppercase">
-                            L'administrateur a demandé des modifications sur
-                            votre dossier. Veuillez cliquer sur "Modifier" pour
-                            corriger vos informations ou documents.
-                        </p>
-                    </div>
                     <div v-if="candidature.statut === 'VALIDE'">
-                        L'administrateur a validé votre dossier. Veuillez télécharger l'attestation de dépôt du dossier.
-                    </div>
-                    <div v-if="candidature.statut === 'REJETE'">
-                        Votre dossier a été rejeté. Veuillez consulter le motif du rejet.
+                        L'administrateur a validé votre dossier. Veuillez
+                        télécharger l'attestation de dépôt de dossier.
                     </div>
                 </div>
             </div>

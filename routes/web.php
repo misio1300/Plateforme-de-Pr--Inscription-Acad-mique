@@ -70,6 +70,9 @@ Route::middleware(['auth', 'role:CANDIDAT'])->prefix('candidat')->name('candidat
     Route::match(['put', 'patch'], '/candidature/{candidature}', [CandidatureController::class, 'update'])->name('candidature.update');
 
     Route::delete('/candidature/{candidature}', [CandidatureController::class, 'destroy'])->name('candidature.destroy');
+
+    Route::get('/candidature/{candidature}/download', [CandidatureController::class, 'downloadAttestation'])
+    ->name('candidature.download');
 });
 
 

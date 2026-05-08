@@ -9,6 +9,7 @@ use App\Enums\CandidatureStatut;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class CandidatureController extends Controller
 {
@@ -105,6 +106,21 @@ class CandidatureController extends Controller
         if ($request->hasFile('doc_releve')) $this->uploadDocument($candidature, $request->file('doc_releve'), 'RELEVE_NOTES');
 
         return redirect()->route('candidat.dashboard')->with('success', 'Votre candidature a été mise à jour !');
+    }
+
+    public function downloadAttestation(Candidature $candidature)
+    {
+        if ($candidature->user_id !== Auth::id()) abort(403);
+        if ($candidature->statut !== CandidatureStatut::VALIDE) abort(404, "Attestation non disponible.");
+
+        $candidature->load(['user', 'filiere.etablissement']);
+
+        $pdf = Pdf::loadView('pdf.attestation', [
+            'candidature' => $candidature,
+            'date' => now()->format('d/m/Y H:i')
+        ]);
+
+        return $pdf->download("Attestation_{$candidature->id}.pdf");
     }
 
     private function uploadDocument($candidature, $file, $type)

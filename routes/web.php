@@ -7,6 +7,7 @@ use App\Http\Controllers\SuperAdmin\FiliereController;
 use App\Http\Controllers\SuperAdmin\AdminAccountController;
 use App\Http\Controllers\SuperAdmin\DashboardController;
 use App\Http\Controllers\Candidat\CandidatureController;
+use App\Http\Controllers\Admin\CandidatureManagerController;
 use Inertia\Inertia;
 
 
@@ -54,10 +55,12 @@ Route::middleware(['auth', 'role:SUPERADMIN'])->prefix('superadmin')->name('supe
 
 
 Route::middleware(['auth', 'role:ADMIN'])->prefix('admin')->name('admin.')->group(function () {
-    
-    Route::get('/dashboard', function () {
-        return Inertia::render('Admin/Dashboard');
-    })->name('dashboard');
+
+    Route::get('/candidatures', [CandidatureManagerController::class, 'index'])->name('candidatures.index');
+    Route::get('/candidatures/{candidature}', [CandidatureManagerController::class, 'show'])->name('candidatures.show');
+
+    Route::patch('/candidatures/{candidature}/status', [CandidatureManagerController::class, 'updateStatus'])
+        ->name('candidatures.status.update');
 });
 
 
@@ -72,15 +75,10 @@ Route::middleware(['auth', 'role:CANDIDAT'])->prefix('candidat')->name('candidat
     Route::delete('/candidature/{candidature}', [CandidatureController::class, 'destroy'])->name('candidature.destroy');
 
     Route::get('/candidature/{candidature}/download', [CandidatureController::class, 'downloadAttestation'])
-    ->name('candidature.download');
+        ->name('candidature.download');
 });
 
 
-
-/*Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
-*/
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

@@ -1,3 +1,206 @@
+<script setup>
+import { computed } from "vue";
+import { Link, useForm } from "@inertiajs/vue3";
+
+const props = defineProps({
+    candidature: Object,
+    programme: Object,
+});
+
+const form = useForm({});
+
+const steps = [
+    { id: "SOUMIS", label: "Soumission", icon: "fa-paper-plane" },
+    { id: "EN_VERIFICATION", label: "Vérification", icon: "fa-search" },
+    { id: "VALIDE", label: "Décision Final", icon: "fa-check-circle" },
+];
+
+const currentStepIndex = computed(() => {
+    const status = props.candidature.statut;
+    if (status === "SOUMIS") return 0;
+    if (status === "EN_VERIFICATION") return 1;
+    if (status === "VALIDE" || status === "REJETE") return 2;
+    return 0;
+});
+
+const cancelCandidature = () => {
+    if (
+        confirm(
+            "Êtes-vous sûr de vouloir annuler votre candidature ? Cette action éteindra votre dossier actuel.",
+        )
+    ) {
+        form.delete(route("candidature.destroy", props.candidature.id));
+    }
+};
+</script>
+
 <template>
-    
+    <div class="space-y-6 animate-in fade-in duration-700">
+        <div
+            class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between items-center"
+        >
+            <div class="flex items-center space-x-4">
+                <div class="p-4 bg-indigo-50 rounded-full text-indigo-600">
+                    <i class="fas fa-file-alt text-2xl"></i>
+                </div>
+                <div>
+                    <h2
+                        class="text-xl font-black text-gray-800 uppercase italic leading-tight"
+                    >
+                        Candidature #{{ candidature.id }}
+                    </h2>
+                    <p
+                        class="text-sm text-gray-500 font-bold uppercase tracking-tighter"
+                    >
+                        {{ candidature.filiere.nom }} —
+                        {{ candidature.filiere.etablissement.nom }}
+                    </p>
+                </div>
+            </div>
+
+            <div
+                class="mt-4 md:mt-0 px-4 py-2 rounded-full font-black text-xs uppercase italic border-2"
+                :class="{
+                    'bg-amber-50 border-amber-200 text-amber-700':
+                        candidature.statut === 'SOUMIS',
+                    'bg-blue-50 border-blue-200 text-blue-700':
+                        candidature.statut === 'EN_VERIFICATION',
+                    'bg-green-50 border-green-200 text-green-700':
+                        candidature.statut === 'VALIDE',
+                    'bg-red-50 border-red-200 text-red-700':
+                        candidature.statut === 'REJETE',
+                }"
+            >
+                {{ candidature.statut }}
+            </div>
+        </div>
+
+        <div class="bg-white p-10 rounded-2xl shadow-sm border border-gray-100">
+            <div
+                class="relative flex justify-between items-center max-w-3xl mx-auto"
+            >
+                <div
+                    class="absolute h-1 bg-gray-100 w-full top-1/2 -translate-y-1/2 z-0"
+                ></div>
+                <div
+                    class="absolute h-1 bg-indigo-500 transition-all duration-500 top-1/2 -translate-y-1/2 z-0"
+                    :style="{
+                        width:
+                            (currentStepIndex / (steps.length - 1)) * 100 + '%',
+                    }"
+                ></div>
+
+                <div
+                    v-for="(step, index) in steps"
+                    :key="step.id"
+                    class="relative z-10 flex flex-col items-center"
+                >
+                    <div
+                        class="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300"
+                        :class="
+                            index <= currentStepIndex
+                                ? 'bg-indigo-600 text-white scale-110 shadow-lg'
+                                : 'bg-white border-4 border-gray-100 text-gray-300'
+                        "
+                    >
+                        <i :class="['fas', step.icon, 'text-sm']"></i>
+                    </div>
+                    <span
+                        class="absolute -bottom-8 text-[10px] font-black uppercase tracking-widest whitespace-nowrap"
+                        :class="
+                            index <= currentStepIndex
+                                ? 'text-indigo-600'
+                                : 'text-gray-300'
+                        "
+                    >
+                        {{ step.label }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white p-6 rounded-2xl border border-gray-100">
+                    <h3
+                        class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-4 italic"
+                    >
+                        Résumé du Dossier
+                    </h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="p-4 bg-gray-50 rounded-xl">
+                            <span
+                                class="text-[10px] text-gray-400 uppercase font-bold"
+                                >Code Massar</span
+                            >
+                            <p class="font-bold text-gray-700">
+                                {{ candidature.code_massar }}
+                            </p>
+                        </div>
+                        <div class="p-4 bg-gray-50 rounded-xl">
+                            <span
+                                class="text-[10px] text-gray-400 uppercase font-bold"
+                                >Moyenne BAC</span
+                            >
+                            <p class="font-bold text-gray-700">
+                                {{ candidature.moyenne_bac }} / 20
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-gray-100">
+                    <h3
+                        class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-4 italic"
+                    >
+                        Programme Prévu
+                    </h3>
+                    <div
+                        v-for="(modules, semestre) in programme"
+                        :key="semestre"
+                        class="mb-4"
+                    >
+                        <h4
+                            class="text-sm font-black text-indigo-600 mb-2 underline decoration-2"
+                        >
+                            {{ semestre }}
+                        </h4>
+                        <ul class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            <li
+                                v-for="mod in modules"
+                                :key="mod"
+                                class="text-xs font-bold text-gray-600 flex items-center"
+                            >
+                                <i
+                                    class="fas fa-caret-right mr-2 text-indigo-300"
+                                ></i>
+                                {{ mod }}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <button
+                    v-if="candidature.statut === 'SOUMIS'"
+                    @click="cancelCandidature"
+                    class="w-full p-4 bg-white border-2 border-red-100 text-red-500 rounded-2xl font-black text-xs uppercase italic hover:bg-red-50 transition-all flex items-center justify-center"
+                >
+                    <i class="fas fa-trash-alt mr-2"></i> Annuler la Candidature
+                </button>
+
+                <div class="bg-indigo-900 p-6 rounded-2xl text-white">
+                    <h3 class="font-black italic uppercase text-sm mb-2">
+                        Note Importante
+                    </h3>
+                    <p class="text-[10px] opacity-80 leading-relaxed uppercase">
+                        Votre dossier est actuellement en cours de traitement.
+                        Une notification vous sera envoyée dès qu'un
+                        administrateur aura validé vos documents.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
 </template>

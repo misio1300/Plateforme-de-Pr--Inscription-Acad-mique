@@ -40,8 +40,45 @@ class CandidatureController extends Controller
 
     public function store(Request $request)
     {
-        // Aqui validaremos e salvaremos os dados + documentos
-        // Faremos isso no próximo passo detalhado
+        $validated = $request->validate([
+            'filiere_id' => 'required|exists:filieres,id',
+            'code_massar' => 'required|string|size:10',
+            'cin' => 'required|string|max:15',
+            'date_naissance' => 'required|date',
+            'lieu_naissance' => 'required|string',
+            'nationalite' => 'required|string',    
+            'sexe' => 'required|in:M,F',           
+            'ville_residence' => 'required|string',
+            'annee_bac' => 'required|integer|min:2020|max:' . date('Y'),
+            'serie_bac' => 'required|string',
+            'moyenne_bac' => 'required|numeric|between:10,20',
+            'telephone' => 'required|string',
+
+            'doc_cin' => 'required|file|mimes:pdf,jpg,png|max:2048',
+            'doc_bac' => 'required|file|mimes:pdf,jpg,png|max:2048',
+            'doc_releve' => 'required|file|mimes:pdf,jpg,png|max:2048',
+        ]);
+
+        $candidature = Candidature::create(array_merge($validated, [
+            'user_id' => Auth::id(),
+            'statut' => CandidatureStatut::SOUMIS,
+            'date_soumission' => now(),
+        ]));
+
+        $this->uploadDocument($candidature, $request->file('doc_cin'), 'CIN');
+        $this->uploadDocument($candidature, $request->file('doc_bac'), 'BAC');
+        $this->uploadDocument($candidature, $request->file('doc_releve'), 'RELEVE_NOTES');
+
+        return redirect()->route('candidat.dashboard')->with('success', 'Votre candidature a été soumise avec succès !');
+    }
+
+    private function uploadDocument($candidature, $file, $type)
+    {
+        $path = $file->store("candidatures/{$candidature->id}", 'public');
+        $candidature->documents()->create([
+            'type' => $type,
+            'chemin_fichier' => $path
+        ]);
     }
 
     public function destroy(Candidature $candidature)

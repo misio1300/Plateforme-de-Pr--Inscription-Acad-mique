@@ -3,6 +3,20 @@ import { ref, computed } from 'vue';
 import CandidatLayout from '@/Layouts/CandidatLayout.vue';
 import SelectionView from '@/Pages/Candidat/Partials/SelectionView.vue';
 import TrackingView from '@/Pages/Candidat/Partials/TrackingView.vue';
+import CandidatureModal from '@/Pages/Candidat/Partials/CandidatureModal.vue';
+
+const isModalOpen = ref(false);
+const selectedFiliere = ref(null);
+
+const openRegistration = (filiere) => {
+    selectedFiliere.value = filiere;
+    isModalOpen.value = true;
+};
+
+const closeModal = () => {
+    isModalOpen.value = false;
+    selectedFiliere.value = null;
+};
 
 const props = defineProps({
     mode: String,
@@ -35,15 +49,22 @@ const resetSelection = () => selectedEtab.value = null;
                         :selectedEtab="selectedEtab"
                         @select-etab="selectEtab"
                         @back="resetSelection"
+
+                        @select-filiere="openRegistration"
                     />
                 </div>
 
-
+                
                 <div v-else>
                     <TrackingView :candidature="candidature" :programme="programme" />
                 </div>
 
             </div>
         </div>
+        <CandidatureModal 
+            :show="isModalOpen" 
+            :filiere="selectedFiliere"
+            @close="closeModal"
+        />
     </CandidatLayout>
 </template>

@@ -17,7 +17,7 @@ class RedirectIfAuthenticatedCustom
 
             return match ($role) {
                 'SUPERADMIN' => redirect()->route('superadmin.dashboard.index'),
-                'ADMIN' => redirect()->route('admin.dashboard'),
+                'ADMIN' => redirect()->route('admin.candidatures.index'),
                 default => redirect()->route('candidat.dashboard'),
             };
         }

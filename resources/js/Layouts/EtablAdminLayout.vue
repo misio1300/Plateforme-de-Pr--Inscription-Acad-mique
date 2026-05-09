@@ -27,17 +27,17 @@ const etablissement = "Faculté des Sciences et Techniques(par ex)";
             </div>
             <nav class="mt-4">
                 <Link
-                    href="#"
+                    :href="route('admin.candidatures.index')"
                     class="p-4 hover:bg-slate-600 flex items-center gap-3"
                 >
-                    <span>🎓</span> <span v-if="isSidebarOpen">Filières</span>
+                    <span></span> <span v-if="isSidebarOpen">Candidatures</span>
                 </Link>
                 <Link
-                    href="#"
+                    :href="route('admin.candidatures.admis')"
                     class="p-4 hover:bg-slate-600 flex items-center gap-3"
                 >
-                    <span>📝</span>
-                    <span v-if="isSidebarOpen">Candidatures</span>
+                    <span></span>
+                    <span v-if="isSidebarOpen">Exporter Les Admis</span>
                 </Link>
             </nav>
 
@@ -90,18 +90,23 @@ const etablissement = "Faculté des Sciences et Techniques(par ex)";
 
         <div class="flex-1 flex flex-col overflow-hidden">
             <header
-                class="h-16 bg-white border-b flex items-center px-6 justify-between"
+                class="h-30 bg-white border-b flex items-center px-6 justify-between"
             >
-                <div class="flex items-center gap-4">
-                    <button
-                        @click="isSidebarOpen = !isSidebarOpen"
-                        class="text-gray-500 text-xl"
-                    >
-                        ☰
-                    </button>
-                    <h2 class="font-semibold text-gray-700">
-                        {{ etablissement }}
-                    </h2>
+                <div class="flex flex-col gap-4">
+                    <div class="flex gap-4">
+                        <button
+                            @click="isSidebarOpen = !isSidebarOpen"
+                            class="text-gray-500 text-xl"
+                        >
+                            ☰
+                        </button>
+                        <h2 class="font-semibold text-gray-700">
+                            {{ etablissement }}
+                        </h2>
+                    </div>
+                    <div>
+                        <slot name="header" />
+                    </div>
                 </div>
             </header>
 

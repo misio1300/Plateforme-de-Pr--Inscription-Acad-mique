@@ -88,10 +88,11 @@ const getStatusClass = (s) => {
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center">
                                         <div class="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-xs uppercase">
-                                            {{ c.user.name.substring(0, 2) }}
+                                            {{ c.user?.nom?.substring(0, 2) }}
+
                                         </div>
                                         <div class="ml-4">
-                                            <div class="text-sm font-bold text-gray-900">{{ c.user.name }}</div>
+                                            <div class="text-sm font-bold text-gray-900">{{ c.user?.nom }} {{ c.user?.prenom }}</div>
                                             <div class="text-[10px] text-gray-400 font-mono">{{ c.code_massar }}</div>
                                         </div>
                                     </div>

@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\CandidaturesExport;
 
 class CandidatureManagerController extends Controller
 {
@@ -19,6 +21,7 @@ class CandidatureManagerController extends Controller
         $query = Candidature::whereHas('filiere', function ($q) use ($admin) {
             $q->where('etablissement_id', $admin->etablissement_id);
         })
+            ->whereHas('user')
             ->with(['user', 'filiere.etablissement'])
             ->orderBy('created_at', 'desc');
 
@@ -75,5 +78,38 @@ class CandidatureManagerController extends Controller
         $candidature->update($validated);
 
         return back()->with('success', "Le statut a été mis à jour: {$candidature->statut->value}");
+    }
+
+    public function admis(Request $request)
+    {
+        $admin = Auth::user();
+
+        $query = Candidature::where('statut', 'VALIDE')
+            ->whereHas('filiere', function ($q) use ($admin) {
+                $q->where('etablissement_id', $admin->etablissement_id);
+            })
+            ->with(['user', 'filiere'])
+            ->orderBy('updated_at', 'desc');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('code_massar', 'like', "%{$search}%")
+                    ->orWhereHas('user', fn($u) => $u->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        return Inertia::render('Admin/Candidatures/Admis', [
+            'candidatures' => $query->paginate(15)->withQueryString(),
+            'filters' => $request->only(['search']),
+        ]);
+    }
+
+    public function exportExcel()
+    {
+        $admin = Auth::user();
+        $fileName = 'candidats_admis_' . now()->format('Y-m-d') . '.xlsx';
+
+        return Excel::download(new CandidaturesExport($admin->etablissement_id), $fileName);
     }
 }

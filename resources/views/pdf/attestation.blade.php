@@ -10,7 +10,7 @@
 </div>
 <div class="content">
     <p>Je soussigné, Monsieur le Directeur, atteste que le candidat :</p>
-    <p><strong>Nom & Prénom :</strong> {{ $candidature->user->name }}</p>
+    <p><strong>Nom & Prénom :</strong> {{ $candidature->user->nom }} {{ $candidature->user->prenom }}</p>
     <p><strong>Code Massar :</strong> {{ $candidature->code_massar }}</p>
     <p><strong>Filière :</strong> {{ $candidature->filiere->nom }}</p>
     <p>A déposé son dossier avec succès le {{ $candidature->date_soumission }}.</p>

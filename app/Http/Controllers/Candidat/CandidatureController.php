@@ -125,12 +125,20 @@ class CandidatureController extends Controller
 
     private function uploadDocument($candidature, $file, $type)
     {
-        $candidature->documents()->where('type', $type)->delete();
-        $path = $file->store("candidatures/{$candidature->id}", 'public');
-        $candidature->documents()->create([
-            'type' => $type,
-            'chemin_fichier' => $path
-        ]);
+        $oldDocument = $candidature->documents()->where('type', $type)->first();
+
+    if ($oldDocument) {
+        \Illuminate\Support\Facades\Storage::disk('public')->delete($oldDocument->chemin_fichier);
+        
+        $oldDocument->delete();
+    }
+
+    $path = $file->store("candidatures/{$candidature->id}", 'public');
+
+    $candidature->documents()->create([
+        'type' => $type,
+        'chemin_fichier' => $path
+    ]);
     }
 
     public function destroy(Candidature $candidature)

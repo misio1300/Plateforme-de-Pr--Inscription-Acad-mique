@@ -154,8 +154,7 @@ const openDocument = (doc) => {
                             {{ form.errors.motif_rejet }}
                         </div>
                     </div>
-
-                    <div class="flex flex-wrap gap-4 pt-6">
+                    <div>
                         <button
                             @click="submitDecision('VALIDE')"
                             :disabled="form.processing"
@@ -164,7 +163,6 @@ const openDocument = (doc) => {
                             <i class="fas fa-check-circle mr-2"></i> Valider la
                             Candidature
                         </button>
-
                         <button
                             @click="submitDecision('CORRECTION')"
                             :disabled="form.processing"
@@ -173,7 +171,6 @@ const openDocument = (doc) => {
                             <i class="fas fa-tools mr-2"></i> Demander
                             Correction
                         </button>
-
                         <button
                             @click="submitDecision('REJETE')"
                             :disabled="form.processing"

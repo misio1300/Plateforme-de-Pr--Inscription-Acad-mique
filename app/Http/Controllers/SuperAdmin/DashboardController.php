@@ -13,7 +13,7 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // KPIs Globais
+        // KPIs Globals
         $stats = [
             'total_candidats' => User::where('role', 'CANDIDAT')->count(),
             'total_etablissements' => Etablissement::count(),

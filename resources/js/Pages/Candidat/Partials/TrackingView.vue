@@ -258,14 +258,14 @@ const cancelCandidature = () => {
 
             <div class="space-y-4">
                 <button
-                    v-if="candidature.statut === 'SOUMIS'"
+                    v-if="candidature.statut === 'SOUMIS' || candidature.statut === 'REJETE' || candidature.statut === 'CORRECTION'"
                     @click="cancelCandidature"
                     class="w-full p-4 bg-white border-2 border-red-100 text-red-500 rounded-2xl font-black text-xs uppercase italic hover:bg-red-50 transition-all flex items-center justify-center"
                 >
                     <i class="fas fa-trash-alt mr-2"></i> Annuler la Candidature
                 </button>
 
-                <div class="bg-indigo-900 p-6 rounded-2xl text-white">
+                <div v-if="candidature.statut === 'SOUMIS' || candidature.statut === 'EN_VERIFICATION' || candidature.statut === 'VALIDE'" class="bg-indigo-900 p-6 rounded-2xl text-white">
                     <h3 class="font-black italic uppercase text-sm mb-2">
                         Note Importante
                     </h3>

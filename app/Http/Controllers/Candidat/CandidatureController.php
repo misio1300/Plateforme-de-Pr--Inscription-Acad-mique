@@ -146,7 +146,7 @@ class CandidatureController extends Controller
 
         if ($candidature->user_id !== Auth::id()) abort(403);
 
-        if (in_array($candidature->statut, [CandidatureStatut::BROUILLON, CandidatureStatut::SOUMIS])) {
+        if (in_array($candidature->statut, [CandidatureStatut::REJETE, CandidatureStatut::SOUMIS, CandidatureStatut::CORRECTION])) {
             $candidature->delete();
             return back()->with('success', 'Candidature annulée. Vous pouvez choisir une autre filière.');
         }

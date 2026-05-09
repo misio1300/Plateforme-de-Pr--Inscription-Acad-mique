@@ -2,7 +2,16 @@
 import { Link } from "@inertiajs/vue3";
 import { ref } from "vue";
 
-// État pour le menu mobile
+const getAcademicYear = () => {
+    const now = new Date();
+    const month = now.getMonth();
+    const currentYear = now.getFullYear();
+
+    const startYear = month >= 7 ? currentYear : currentYear - 1;
+    const endYear = startYear + 1;
+
+    return `${startYear}/${endYear}`;
+};
 const showingNavigationDropdown = ref(false);
 </script>
 
@@ -20,7 +29,7 @@ const showingNavigationDropdown = ref(false);
 
                     <div class="hidden sm:flex items-center space-x-4">
                         <span class="text-indigo-200 text-sm italic"
-                            >Session: 2026/2027</span
+                            >Session: {{getAcademicYear()}}</span
                         >
                         <div class="h-8 w-px bg-indigo-700 mx-2"></div>
                         <div class="flex items-center space-x-4">

@@ -2,7 +2,7 @@
 import DeleteUserForm from '@/Pages/Profile/Partials/DeleteUserForm.vue';
 import UpdatePasswordForm from '@/Pages/Profile/Partials/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from '@/Pages/Profile/Partials/UpdateProfileInformationForm.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import CandidatLayout from '@/Layouts/CandidatLayout.vue';
 
 defineProps({
@@ -20,11 +20,17 @@ defineProps({
 
     <CandidatLayout>
         <template #header>
-            <h2
-                class="text-xl font-semibold leading-tight text-gray-800"
+            <nav
+                class="flex text-sm text-gray-500 mb-4 bg-white p-3 rounded-lg shadow-sm w-fit border"
             >
-                Profile
-            </h2>
+                <Link
+                    :href="route('candidat.dashboard')"
+                    class="hover:text-indigo-900 transition"
+                    >Accueil</Link
+                >
+                <span class="mx-2">/</span>
+                <span class="font-bold text-gray-800">Profile</span>
+            </nav>
         </template>
 
         <div class="py-12">

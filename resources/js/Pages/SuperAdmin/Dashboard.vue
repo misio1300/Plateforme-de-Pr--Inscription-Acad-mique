@@ -3,6 +3,7 @@ import AdminLayout from '@/Layouts/AdminLayout.vue';
 import { Head } from '@inertiajs/vue3';
 
 const props = defineProps({
+    sadmin: Object,
     stats: Object,
     recentUsers: Array,
     chartData: Array
@@ -13,6 +14,9 @@ const props = defineProps({
     <Head title="Dashboard Statistiques" />
 
     <AdminLayout>
+        <template #header>
+            {{ sadmin.nom }} {{ sadmin.prenom }}
+        </template>
         <div class="py-6">
             <h1 class="text-2xl font-black text-gray-800 uppercase italic mb-8">
                 Tableau de Bord Global

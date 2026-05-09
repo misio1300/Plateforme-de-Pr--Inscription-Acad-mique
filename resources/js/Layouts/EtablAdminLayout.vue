@@ -60,7 +60,9 @@ const etablissement = "Faculté des Sciences et Techniques(par ex)";
                             d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                         />
                     </svg>
-                    Mon Compte
+                    <div v-if="isSidebarOpen">
+                        Mon Compte
+                    </div>
                 </Link>
 
                 <!-- Déconnexion -->
@@ -83,7 +85,9 @@ const etablissement = "Faculté des Sciences et Techniques(par ex)";
                             d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
                         />
                     </svg>
-                    Déconnexion
+                    <div v-if="isSidebarOpen">
+                        Déconnexion
+                    </div>
                 </Link>
             </div>
         </aside>
@@ -100,9 +104,6 @@ const etablissement = "Faculté des Sciences et Techniques(par ex)";
                         >
                             ☰
                         </button>
-                        <h2 class="font-semibold text-gray-700">
-                            {{ etablissement }}
-                        </h2>
                     </div>
                     <div>
                         <slot name="header" />

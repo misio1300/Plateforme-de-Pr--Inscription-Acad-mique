@@ -2,7 +2,7 @@
 import DeleteUserForm from '@/Pages/Profile/Partials/DeleteUserForm.vue';
 import UpdatePasswordForm from '@/Pages/Profile/Partials/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from '@/Pages/Profile/Partials/UpdateProfileInformationForm.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import EtablAdminLayout from '@/Layouts/EtablAdminLayout.vue';
 
 defineProps({
@@ -20,11 +20,17 @@ defineProps({
 
     <EtablAdminLayout>
         <template #header>
-            <h2
-                class="text-xl font-semibold leading-tight text-gray-800"
+            <nav
+                class="flex text-sm text-gray-500 mb-4 bg-white p-3 rounded-lg shadow-sm w-fit border"
             >
-                Profil
-            </h2>
+                <Link
+                    :href="route('admin.candidatures.index')"
+                    class="hover:text-indigo-900 transition"
+                    > Candidatures </Link
+                >
+                <span class="mx-2">/</span>
+                <span class="font-bold text-gray-800">Profile</span>
+            </nav>
         </template>
 
         <div class="py-12">

@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { useForm, Head, Link } from "@inertiajs/vue3";
 import EtablAdminLayout from "@/Layouts/EtablAdminLayout.vue";
-
+import Swal from "sweetalert2";
 const props = defineProps({
     candidature: Object,
 });
@@ -16,18 +16,7 @@ const selectedDoc = ref(null);
 
 const submitDecision = (newStatus) => {
     form.statut = newStatus;
-    form.patch(
-        route("admin.candidatures.status.update", props.candidature.id),
-        {
-            preserveScroll: true,
-            onSuccess: () => {
-                console.log("Statut mis à jour com succès!");
-            },
-            onError: () => {
-                alert("Erreur lors de la mise à jour.");
-            },
-        },
-    );
+    form.put(route("admin.candidatures.status.update", props.candidature.id));
 };
 
 const openDocument = (doc) => {
@@ -154,31 +143,42 @@ const openDocument = (doc) => {
                             {{ form.errors.motif_rejet }}
                         </div>
                     </div>
-                    <div>
-                        <button
-                            @click="submitDecision('VALIDE')"
-                            :disabled="form.processing"
-                            class="px-8 py-4 bg-green-600 text-white rounded-2xl font-black text-xs uppercase italic hover:bg-green-700 shadow-lg shadow-green-100 transition-all flex-1"
+                    <div class="flex gap-4">
+                        <div
+                            v-if="
+                                candidature.statut === 'CORRECTION' ||
+                                candidature.statut === 'EN_VERIFICATION'
+                            "
                         >
-                            <i class="fas fa-check-circle mr-2"></i> Valider la
-                            Candidature
-                        </button>
-                        <button
-                            @click="submitDecision('CORRECTION')"
-                            :disabled="form.processing"
-                            class="px-8 py-4 bg-amber-500 text-white rounded-2xl font-black text-xs uppercase italic hover:bg-amber-600 shadow-lg shadow-amber-100 transition-all flex-1"
-                        >
-                            <i class="fas fa-tools mr-2"></i> Demander
-                            Correction
-                        </button>
-                        <button
-                            @click="submitDecision('REJETE')"
-                            :disabled="form.processing"
-                            class="px-8 py-4 bg-red-600 text-white rounded-2xl font-black text-xs uppercase italic hover:bg-red-700 shadow-lg shadow-red-100 transition-all flex-1"
-                        >
-                            <i class="fas fa-times-circle mr-2"></i> Rejeter
-                            Définitivement
-                        </button>
+                            <button
+                                @click="submitDecision('VALIDE')"
+                                :disabled="form.processing"
+                                class="px-8 py-4 bg-green-600 text-white rounded-2xl font-black text-xs uppercase italic hover:bg-green-700 shadow-lg shadow-green-100 transition-all flex-1"
+                            >
+                                <i class="fas fa-check-circle mr-2"></i> Valider
+                                la Candidature
+                            </button>
+                        </div>
+                        <div v-if="candidature.statut === 'EN_VERIFICATION'">
+                            <button
+                                @click="submitDecision('CORRECTION')"
+                                :disabled="form.processing"
+                                class="px-8 py-4 bg-amber-500 text-white rounded-2xl font-black text-xs uppercase italic hover:bg-amber-600 shadow-lg shadow-amber-100 transition-all flex-1"
+                            >
+                                <i class="fas fa-tools mr-2"></i> Demander
+                                Correction
+                            </button>
+                        </div>
+                        <div v-if="candidature.statut === 'EN_VERIFICATION'">
+                            <button
+                                @click="submitDecision('REJETE')"
+                                :disabled="form.processing"
+                                class="px-8 py-4 bg-red-600 text-white rounded-2xl font-black text-xs uppercase italic hover:bg-red-700 shadow-lg shadow-red-100 transition-all flex-1"
+                            >
+                                <i class="fas fa-times-circle mr-2"></i> Rejeter
+                                Définitivement
+                            </button>
+                        </div>
                     </div>
                 </div>
 

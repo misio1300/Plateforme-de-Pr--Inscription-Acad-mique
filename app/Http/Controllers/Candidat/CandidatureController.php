@@ -70,7 +70,7 @@ class CandidatureController extends Controller
         $this->uploadDocument($candidature, $request->file('doc_bac'), 'BAC');
         $this->uploadDocument($candidature, $request->file('doc_releve'), 'RELEVE_NOTES');
 
-        return redirect()->route('candidat.dashboard')->with('success', 'Votre candidature a été soumise avec succès !');
+        return redirect()->route('candidat.dashboard')->with('success', 'Candidature soumise avec succès!');
     }
 
     public function update(Request $request, Candidature $candidature)
@@ -99,13 +99,16 @@ class CandidatureController extends Controller
             'doc_releve' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
         ]);
 
-        $candidature->update($validated);
+        $candidature->statut = CandidatureStatut::SOUMIS;
+        
+        $candidature->fill($validated);
+        $candidature->save();
 
         if ($request->hasFile('doc_cin')) $this->uploadDocument($candidature, $request->file('doc_cin'), 'CIN');
         if ($request->hasFile('doc_bac')) $this->uploadDocument($candidature, $request->file('doc_bac'), 'BAC');
         if ($request->hasFile('doc_releve')) $this->uploadDocument($candidature, $request->file('doc_releve'), 'RELEVE_NOTES');
 
-        return redirect()->route('candidat.dashboard')->with('success', 'Votre candidature a été mise à jour !');
+        return redirect()->route('candidat.dashboard')->with('success', 'Candidature mise à jour!');
     }
 
     public function downloadAttestation(Candidature $candidature)
@@ -127,18 +130,18 @@ class CandidatureController extends Controller
     {
         $oldDocument = $candidature->documents()->where('type', $type)->first();
 
-    if ($oldDocument) {
-        \Illuminate\Support\Facades\Storage::disk('public')->delete($oldDocument->chemin_fichier);
-        
-        $oldDocument->delete();
-    }
+        if ($oldDocument) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($oldDocument->chemin_fichier);
 
-    $path = $file->store("candidatures/{$candidature->id}", 'public');
+            $oldDocument->delete();
+        }
 
-    $candidature->documents()->create([
-        'type' => $type,
-        'chemin_fichier' => $path
-    ]);
+        $path = $file->store("candidatures/{$candidature->id}", 'public');
+
+        $candidature->documents()->create([
+            'type' => $type,
+            'chemin_fichier' => $path
+        ]);
     }
 
     public function destroy(Candidature $candidature)
@@ -148,7 +151,7 @@ class CandidatureController extends Controller
 
         if (in_array($candidature->statut, [CandidatureStatut::REJETE, CandidatureStatut::SOUMIS, CandidatureStatut::CORRECTION])) {
             $candidature->delete();
-            return back()->with('success', 'Candidature annulée. Vous pouvez choisir une autre filière.');
+            return back()->with('success', 'Candidature annulée.');
         }
 
         return back()->with('error', 'Impossible d\'annuler une candidature en cours de traitement.');

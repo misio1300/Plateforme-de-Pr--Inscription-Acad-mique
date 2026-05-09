@@ -52,7 +52,7 @@ class CandidatureManagerController extends Controller
             abort(403, "Acesso negado.");
         }
 
-        if ($candidature->statut === 'SOUMIS') {
+        if ($candidature->statut->value === 'SOUMIS') {
             $candidature->update(['statut' => 'EN_VERIFICATION']);
         }
 

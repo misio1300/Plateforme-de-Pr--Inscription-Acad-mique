@@ -60,7 +60,7 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/candidatures/{candidature}', [CandidatureManagerController::class, 'show'])->name('candidatures.show');
 
-    Route::patch('/candidatures/{candidature}/status', [CandidatureManagerController::class, 'updateStatus'])
+    Route::put('/candidatures/{candidature}/status', [CandidatureManagerController::class, 'updateStatus'])
         ->name('candidatures.status.update');
 
     Route::get('/admis', [CandidatureManagerController::class, 'admis'])->name('candidatures.admis');

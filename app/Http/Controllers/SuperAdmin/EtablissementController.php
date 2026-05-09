@@ -61,7 +61,7 @@ class EtablissementController extends Controller
         ]);
 
         $etablissement->update($validated);
-        return back();
+        return back()->with('success', "Etablissement modifié avec succès.");
     }
 
     public function toggleStatus(Etablissement $etablissement)
@@ -69,12 +69,12 @@ class EtablissementController extends Controller
         $etablissement->update([
             'est_actif' => !$etablissement->est_actif
         ]);
-        return back();
+        return back()->with('success', "Statut modifié avec succès.");
     }
 
     public function destroy(Etablissement $etablissement)
     {
         $etablissement->delete();
-        return back();
+        return back()->with('success', "Etablissement supprimé avec succès.");
     }
 }

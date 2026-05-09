@@ -1,6 +1,47 @@
 <script setup>
 import { Link } from "@inertiajs/vue3";
 import { ref } from "vue";
+import Swal from "sweetalert2";
+import { watch, onMounted } from "vue";
+import { usePage } from "@inertiajs/vue3";
+
+const page = usePage();
+
+const Toast = Swal.mixin({
+    toast: true,
+    position: "top-end",
+    showConfirmButton: false,
+    timer: 3000,
+    timerProgressBar: true,
+    didOpen: (toast) => {
+        toast.addEventListener("mouseenter", Swal.stopTimer);
+        toast.addEventListener("mouseleave", Swal.resumeTimer);
+    },
+});
+
+watch(
+    () => page.props.flash.success,
+    (message) => {
+        if (message) {
+            Toast.fire({
+                icon: "success",
+                title: message,
+            });
+        }
+    },
+);
+
+watch(
+    () => page.props.flash.error,
+    (message) => {
+        if (message) {
+            Toast.fire({
+                icon: "error",
+                title: message,
+            });
+        }
+    },
+);
 
 const getAcademicYear = () => {
     const now = new Date();
@@ -29,7 +70,7 @@ const showingNavigationDropdown = ref(false);
 
                     <div class="hidden sm:flex items-center space-x-4">
                         <span class="text-indigo-200 text-sm italic"
-                            >Session: {{getAcademicYear()}}</span
+                            >Session: {{ getAcademicYear() }}</span
                         >
                         <div class="h-8 w-px bg-indigo-700 mx-2"></div>
                         <div class="flex items-center space-x-4">

@@ -35,7 +35,7 @@ const cancelCandidature = () => {
             "Êtes-vous sûr de vouloir annuler votre candidature ? Cette action éteindra votre dossier actuel.",
         )
     ) {
-        form.delete(route("candidature.destroy", props.candidature.id));
+        form.delete(route("candidat.candidature.destroy", props.candidature.id));
     }
 };
 </script>

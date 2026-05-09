@@ -1,6 +1,47 @@
 <script setup>
 import { Link } from "@inertiajs/vue3";
 import { ref } from "vue";
+import Swal from "sweetalert2";
+import { watch, onMounted } from "vue";
+import { usePage } from "@inertiajs/vue3";
+
+const page = usePage();
+
+const Toast = Swal.mixin({
+    toast: true,
+    position: "top-end",
+    showConfirmButton: false,
+    timer: 3000,
+    timerProgressBar: true,
+    didOpen: (toast) => {
+        toast.addEventListener("mouseenter", Swal.stopTimer);
+        toast.addEventListener("mouseleave", Swal.resumeTimer);
+    },
+});
+
+watch(
+    () => page.props.flash.success,
+    (message) => {
+        if (message) {
+            Toast.fire({
+                icon: "success",
+                title: message,
+            });
+        }
+    },
+);
+
+watch(
+    () => page.props.flash.error,
+    (message) => {
+        if (message) {
+            Toast.fire({
+                icon: "error",
+                title: message,
+            });
+        }
+    },
+);
 
 const isSidebarOpen = ref(true);
 // Le nom d'etablissement vénant de props
@@ -60,9 +101,7 @@ const etablissement = "Faculté des Sciences et Techniques(par ex)";
                             d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                         />
                     </svg>
-                    <div v-if="isSidebarOpen">
-                        Mon Compte
-                    </div>
+                    <div v-if="isSidebarOpen">Mon Compte</div>
                 </Link>
 
                 <!-- Déconnexion -->
@@ -85,9 +124,7 @@ const etablissement = "Faculté des Sciences et Techniques(par ex)";
                             d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
                         />
                     </svg>
-                    <div v-if="isSidebarOpen">
-                        Déconnexion
-                    </div>
+                    <div v-if="isSidebarOpen">Déconnexion</div>
                 </Link>
             </div>
         </aside>

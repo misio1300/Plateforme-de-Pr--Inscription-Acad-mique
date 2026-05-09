@@ -34,7 +34,7 @@ class AuthenticatedSessionController extends Controller
         return redirect()->intended($this->getRedirectRoute($user->role->value));
     }
 
-    protected function getRedirectRoute(string $role): string
+    protected function getRedirectRoute(string $role)
     {
         return match ($role) {
             'SUPERADMIN' => route('superadmin.dashboard.index'),

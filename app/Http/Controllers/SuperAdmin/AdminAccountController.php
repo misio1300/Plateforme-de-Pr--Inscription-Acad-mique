@@ -43,7 +43,7 @@ class AdminAccountController extends Controller
             'etablissement_id' => $request->etablissement_id,
         ]);
 
-        return back();
+        return back()->with('success', "Admin ajouté avec succès.");
     }
 
     public function update(Request $request, User $admin)
@@ -65,12 +65,12 @@ class AdminAccountController extends Controller
             $admin->update(['password' => Hash::make($request->password)]);
         }
 
-        return back();
+        return back()->with('success', "Admin mis à jour avec succès.");
     }
 
     public function destroy(User $admin)
     {
         $admin->delete();
-        return back();
+        return back()->with('success', "Admin supprimé avec succès.");;
     }
 }

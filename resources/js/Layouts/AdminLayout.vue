@@ -103,6 +103,15 @@ const isSidebarOpen = ref(true);
                         >Établissements & Filières</span
                     >
                 </Link>
+                <Link
+                    :href="route('superadmin.cloture.index')"
+                    class="p-3 rounded-lg hover:bg-indigo-800 flex items-center gap-3 transition"
+                >
+                    <span class="text-xl"></span>
+                    <span v-if="isSidebarOpen" class="font-medium text-sm"
+                        >Clôture de Session</span
+                    >
+                </Link>
             </nav>
             <!-- ... resto da navegação ... -->
 

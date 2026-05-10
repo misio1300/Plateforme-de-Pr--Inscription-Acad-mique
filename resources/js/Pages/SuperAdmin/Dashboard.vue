@@ -6,7 +6,8 @@ const props = defineProps({
     sadmin: Object,
     stats: Object,
     recentUsers: Array,
-    chartData: Array
+    chartData: Array,
+    historique: Array
 });
 </script>
 
@@ -22,7 +23,6 @@ const props = defineProps({
                 Tableau de Bord Global
             </h1>
 
-            <!-- Grid de KPIs -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
                 <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
                     <p class="text-xs font-bold text-gray-400 uppercase">Total Candidats</p>
@@ -42,12 +42,10 @@ const props = defineProps({
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <!-- Visualization de la destribuition -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
                 <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
                     <h3 class="font-bold text-gray-700 mb-6 uppercase text-sm italic">Répartition par Établissement</h3>
                     
-                    <!-- Placeholder graphe ou barre simple -->
                     <div class="space-y-4">
                         <div v-for="item in chartData" :key="item.code">
                             <div class="flex justify-between text-xs font-bold mb-1">
@@ -56,14 +54,14 @@ const props = defineProps({
                             </div>
                             <div class="w-full bg-gray-100 rounded-full h-2">
                                 <div class="bg-indigo-500 h-2 rounded-full" 
-                                     :style="{ width: (item.candidats_count / stats.total_candidats * 100) + '%' }">
+                                     :style="{ width: stats.total_candidats > 0 ? (item.candidats_count / stats.total_candidats * 100) + '%' : '0%' }">
                                 </div>
                             </div>
                         </div>
+                        <div v-if="chartData.length === 0" class="text-xs text-gray-400 italic">Aucune donnée actuelle.</div>
                     </div>
                 </div>
 
-                <!-- Dernières Inscriptions-->
                 <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
                     <h3 class="font-bold text-gray-700 mb-6 uppercase text-sm italic">Dernières Inscriptions</h3>
                     <div class="flow-root">
@@ -75,10 +73,48 @@ const props = defineProps({
                                     Inscrit le {{ new Date(user.created_at).toLocaleDateString() }}
                                 </p>
                             </li>
+                            <li v-if="recentUsers.length === 0" class="py-3 text-xs text-gray-400 italic">
+                                Aucune inscription récente.
+                            </li>
                         </ul>
                     </div>
                 </div>
             </div>
+
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                <h3 class="font-bold text-gray-700 mb-6 uppercase text-sm italic">Historique des Sessions (Archives)</h3>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 border-b border-gray-100">
+                                <th class="p-4 text-xs font-black text-gray-400 uppercase">Année Universitaire</th>
+                                <th class="p-4 text-xs font-black text-gray-400 uppercase text-center">Inscrits</th>
+                                <th class="p-4 text-xs font-black text-emerald-500 uppercase text-center">Admis (Validés)</th>
+                                <th class="p-4 text-xs font-black text-red-400 uppercase text-center">Rejetés</th>
+                                <th class="p-4 text-xs font-black text-gray-400 uppercase text-right">Taux d'Admission</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr v-for="archive in historique" :key="archive.id" class="hover:bg-gray-50 transition-colors">
+                                <td class="p-4 text-sm font-black text-indigo-600">{{ archive.annee }} - {{ archive.annee + 1 }}</td>
+                                <td class="p-4 text-sm font-bold text-gray-700 text-center">{{ archive.total_inscrits }}</td>
+                                <td class="p-4 text-sm font-black text-emerald-600 text-center">{{ archive.total_admis }}</td>
+                                <td class="p-4 text-sm font-bold text-red-500 text-center">{{ archive.total_rejetes }}</td>
+                                <td class="p-4 text-sm font-bold text-gray-800 text-right">
+                                    {{ archive.total_inscrits > 0 ? Math.round((archive.total_admis / archive.total_inscrits) * 100) : 0 }}%
+                                </td>
+                            </tr>
+                            <tr v-if="historique.length === 0">
+                                <td colspan="5" class="p-8 text-center text-xs text-gray-400 uppercase font-bold italic">
+                                    Aucune session n'a encore été clôturée.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </div>
     </AdminLayout>
 </template>

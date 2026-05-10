@@ -6,6 +6,7 @@ use App\Http\Controllers\SuperAdmin\EtablissementController;
 use App\Http\Controllers\SuperAdmin\FiliereController;
 use App\Http\Controllers\SuperAdmin\AdminAccountController;
 use App\Http\Controllers\SuperAdmin\DashboardController;
+use App\Http\Controllers\SuperAdmin\SuperAdminController;
 use App\Http\Controllers\Candidat\CandidatureController;
 use App\Http\Controllers\Admin\CandidatureManagerController;
 use Inertia\Inertia;
@@ -51,6 +52,12 @@ Route::middleware(['auth', 'role:SUPERADMIN'])->prefix('superadmin')->name('supe
     Route::put('/admins/{admin}', [AdminAccountController::class, 'update'])->name('admins.update');
 
     Route::delete('/admins/{admin}', [AdminAccountController::class, 'destroy'])->name('admins.destroy');
+
+    //clôture
+
+    Route::get('cloture', [SuperAdminController::class, 'clotureIndex'])->name('cloture.index');
+    
+    Route::post('cloture/run', [SuperAdminController::class, 'runCloture'])->name('cloture.run');
 });
 
 

@@ -16,9 +16,9 @@ class Etablissement extends Model
     ];
 
     public function users()
-{
-    return $this->hasMany(User::class);
-}
+    {
+        return $this->hasMany(User::class);
+    }
     public function filieres()
     {
         return $this->hasMany(Filiere::class);
@@ -26,5 +26,9 @@ class Etablissement extends Model
     public function admin()
     {
         return $this->hasOne(User::class)->where('role', 'ADMIN');
+    }
+    public function candidatures()
+    {
+        return $this->hasManyThrough(Candidature::class, Filiere::class);
     }
 }

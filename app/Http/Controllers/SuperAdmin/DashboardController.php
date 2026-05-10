@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Etablissement;
 use App\Models\Filiere;
+use App\Models\AnnualBackup;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
 
@@ -23,22 +24,28 @@ class DashboardController extends Controller
                 ->count(),
         ];
 
-        $chartData = Etablissement::select('id', 'code', 'nom')
-            ->withCount(['users as candidats_count' => function ($query) {
-                $query->where('role', 'CANDIDAT');
-            }])
-            ->get();
+        $chartData = Etablissement::withCount('candidatures')
+            ->get()
+            ->map(function ($etab) {
+                return [
+                    'code' => $etab->nom,
+                    'candidats_count' => $etab->candidatures_count,
+                ];
+            });
 
         $recentUsers = User::where('role', 'CANDIDAT')
             ->orderBy('created_at', 'desc')
             ->take(5)
             ->get(['nom', 'prenom', 'email', 'created_at']);
 
+        $historique = AnnualBackup::orderBy('annee', 'desc')->get();
+
         return Inertia::render('SuperAdmin/Dashboard', [
             'sadmin' => Auth::user(),
             'stats' => $stats,
             'recentUsers' => $recentUsers,
-            'chartData' => $chartData
+            'chartData' => $chartData,
+            'historique' => $historique,
         ]);
     }
 }

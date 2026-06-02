@@ -11,10 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('session_inscriptions', function (Blueprint $table) {
+        Schema::create('session_academiques', function (Blueprint $table) {
             $table->id();
-            $table->string('annee_universitaire');
-            $table->boolean('est_active')->default(false);
+            $table->string('nom');
+            $table->dateTime('date_debut');
+            $table->dateTime('date_fin');
+            $table->boolean('est_actif')->default(false)->index();
             $table->timestamps();
         });
     }
@@ -24,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('session_inscriptions');
+        Schema::dropIfExists('session_academiques');
     }
 };

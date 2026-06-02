@@ -13,9 +13,10 @@ return new class extends Migration
     {
         Schema::create('filieres', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('etablissement_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('etablissement_id')->constrained()->onDelete('cascade');
             $table->string('nom');
-            $table->boolean('est_actif')->default(true);
+            $table->json('programme')->nullable();
+            $table->boolean('est_actif')->default(true)->index();
             $table->timestamps();
         });
     }

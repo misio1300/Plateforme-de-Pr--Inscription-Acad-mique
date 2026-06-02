@@ -1,12 +1,12 @@
 <?php
-
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Etablissement;
 use App\Models\Filiere;
-use App\Models\AnnualBackup;
+use App\Models\Candidature;
+use App\Models\SessionAcademique;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,17 +14,25 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // KPIs Globals
+        $currentSession = SessionAcademique::where('est_actif', true)->first() 
+            ?? SessionAcademique::latest()->first();
+
+        $currentSessionId = $currentSession?->id;
+
         $stats = [
             'total_candidats' => User::where('role', 'CANDIDAT')->count(),
             'total_etablissements' => Etablissement::count(),
             'total_filieres' => Filiere::count(),
-            'inscriptions_recentes' => User::where('role', 'CANDIDAT')
+            'inscriptions_recentes' => Candidature::where('session_academique_id', $currentSessionId)
                 ->where('created_at', '>=', now()->subDays(7))
                 ->count(),
         ];
 
-        $chartData = Etablissement::withCount('candidatures')
+        $chartData = Etablissement::withCount(['candidatures' => function ($query) use ($currentSessionId) {
+                if ($currentSessionId) {
+                    $query->where('session_academique_id', $currentSessionId);
+                }
+            }])
             ->get()
             ->map(function ($etab) {
                 return [
@@ -38,7 +46,20 @@ class DashboardController extends Controller
             ->take(5)
             ->get(['nom', 'prenom', 'email', 'created_at']);
 
-        $historique = AnnualBackup::orderBy('annee', 'desc')->get();
+        $historique = SessionAcademique::withCount([
+            
+            'candidatures as total_inscrits' => function ($query) {
+                $query->withTrashed();
+            },
+            'candidatures as total_admis' => function ($query) {
+                $query->withTrashed()->where('statut', 'VALIDE');
+            },
+            'candidatures as total_rejetes' => function ($query) {
+                $query->withTrashed()->where('statut', 'REJETE');
+            },
+        ])
+        ->orderBy('date_debut', 'desc')
+        ->get();
 
         return Inertia::render('SuperAdmin/Dashboard', [
             'sadmin' => Auth::user(),

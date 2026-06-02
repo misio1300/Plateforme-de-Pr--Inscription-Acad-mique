@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Models\Etablissement;
-use App\Models\Filiere;
+use App\Models\Document;
+use App\Models\Candidature;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use App\Enums\UserRole;
@@ -16,17 +16,25 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // User::factory(10)->create();
+        User::factory()->create([
+            'nom' => 'Admin',
+            'prenom' => 'Super',
+            'email' => 'sadmin@sadmin.uhp',
+            'role' => UserRole::SUPERADMIN,
+        ]);
 
-        Etablissement::factory()
-            ->count(6)
-            ->has(Filiere::factory()->count(4))
-            ->create();
+        $this->call([
+            EtablissementSeeder::class,
+            SessionAcademiqueSeeder::class,
+        ]);
 
-        /*User::factory()->create([
-        'nom' => 'Admin',
-        'prenom' => 'Super',
-        'email' => 'sadmin@sadmin.uhp',
-        'role' => UserRole::SUPERADMIN,
-    ]);*/
+        User::factory()
+            ->count(100)
+            ->has(
+                Candidature::factory()
+                    ->has(
+                        Document::factory()->count(2)
+                    )
+            )->create();
     }
 }

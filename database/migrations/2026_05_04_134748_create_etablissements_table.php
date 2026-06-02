@@ -13,10 +13,10 @@ return new class extends Migration
     {
         Schema::create('etablissements', function (Blueprint $table) {
             $table->id();
-            $table->string('nom')->unique();
-            $table->string('code');
-            $table->string('logo');
-            $table->boolean('est_actif')->default(true);
+            $table->string('nom');
+            $table->string('code')->unique();
+            $table->string('logo')->nullable();
+            $table->boolean('est_actif')->default(true)->index();
             $table->timestamps();
         });
     }

@@ -2,8 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Etablissement extends Model
 {
@@ -15,19 +19,22 @@ class Etablissement extends Model
         'est_actif' => 'boolean',
     ];
 
-    public function users()
+    public function users(): HasMany
     {
         return $this->hasMany(User::class);
     }
-    public function filieres()
+
+    public function filieres(): HasMany
     {
         return $this->hasMany(Filiere::class);
     }
-    public function admin()
+
+    public function admin(): HasOne
     {
-        return $this->hasOne(User::class)->where('role', 'ADMIN');
+        return $this->hasOne(User::class)->where('role', UserRole::ADMIN->value);
     }
-    public function candidatures()
+
+    public function candidatures(): HasManyThrough
     {
         return $this->hasManyThrough(Candidature::class, Filiere::class);
     }

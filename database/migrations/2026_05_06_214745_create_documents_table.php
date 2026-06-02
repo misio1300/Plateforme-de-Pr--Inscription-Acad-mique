@@ -14,8 +14,9 @@ return new class extends Migration
         Schema::create('documents', function (Blueprint $table) {
             $table->id();
             $table->foreignId('candidature_id')->constrained()->onDelete('cascade');
-            $table->enum('type', ['CIN', 'BAC', 'RELEVE_NOTES', 'PHOTO']);
+            $table->enum('type', ['CIN', 'BAC', 'RELEVE_NOTES', 'AUTRE']);
             $table->string('chemin_fichier');
+            $table->softDeletes()->index();
             $table->timestamps();
         });
     }

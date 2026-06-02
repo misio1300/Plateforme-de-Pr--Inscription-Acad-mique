@@ -53,11 +53,11 @@ Route::middleware(['auth', 'role:SUPERADMIN'])->prefix('superadmin')->name('supe
 
     Route::delete('/admins/{admin}', [AdminAccountController::class, 'destroy'])->name('admins.destroy');
 
-    //clôture
+    //
 
-    Route::get('cloture', [SuperAdminController::class, 'clotureIndex'])->name('cloture.index');
-    
-    Route::post('cloture/run', [SuperAdminController::class, 'runCloture'])->name('cloture.run');
+    Route::get('session', [SuperAdminController::class, 'sessionIndex'])->name('session.index');
+
+    Route::put('session/{id}', [SuperAdminController::class, 'sessionUpdate'])->name('session.update');
 });
 
 
@@ -71,12 +71,12 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('admin')->name('admin.')->grou
         ->name('candidatures.status.update');
 
     Route::get('/admis', [CandidatureManagerController::class, 'admis'])->name('candidatures.admis');
-    
+
     Route::get('/admis/export', [CandidatureManagerController::class, 'exportExcel'])->name('candidatures.export');
 });
 
 
-Route::middleware(['auth', 'role:CANDIDAT'])->prefix('candidat')->name('candidat.')->group(function () {
+Route::middleware(['auth', 'role:CANDIDAT', 'check.session'])->prefix('candidat')->name('candidat.')->group(function () {
 
     Route::get('/dashboard', [CandidatureController::class, 'index'])->name('dashboard');
 

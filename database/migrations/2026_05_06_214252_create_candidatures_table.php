@@ -13,25 +13,27 @@ return new class extends Migration
     {
         Schema::create('candidatures', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->unique()->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->foreignId('filiere_id')->constrained()->onDelete('cascade');
+            $table->foreignId('session_academique_id')->constrained()->onDelete('cascade');
 
             $table->string('code_massar');
             $table->string('cin');
-            $table->year('annee_bac');
+            $table->integer('annee_bac');
             $table->string('serie_bac');
             $table->float('moyenne_bac');
             $table->date('date_naissance');
             $table->string('lieu_naissance');
             $table->string('nationalite');
-            $table->enum('sexe', ['M', 'F']);
+            $table->string('sexe');
             $table->string('telephone');
             $table->string('ville_residence');
 
-            $table->enum('statut', ['BROUILLON', 'SOUMIS', 'EN_VERIFICATION', 'VALIDE', 'REJETE', 'CORRECTION'])->default('BROUILLON');
-            $table->timestamp('date_soumission')->nullable();
+            $table->enum('statut', ['BROUILLON', 'SOUMIS', 'EN_VERIFICATION', 'VALIDE', 'REJETE'])->default('BROUILLON');
+            $table->dateTime('date_soumission')->nullable();
             $table->text('motif_rejet')->nullable();
 
+            $table->softDeletes()->index();
             $table->timestamps();
         });
     }

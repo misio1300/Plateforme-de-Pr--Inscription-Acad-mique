@@ -2,18 +2,15 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-
 class User extends Authenticatable
 {
-
     use HasFactory, Notifiable;
 
     protected $fillable = ['nom', 'prenom', 'email', 'password', 'role', 'etablissement_id'];
@@ -22,15 +19,15 @@ class User extends Authenticatable
 
     public function hasRole(string $role): bool
     {
-        return $this->role->value === $role;
+        return ($this->role->value ?? $this->role) === $role;
     }
 
-    public function etablissement()
+    public function etablissement(): BelongsTo
     {
         return $this->belongsTo(Etablissement::class, 'etablissement_id');
     }
 
-    public function candidature()
+    public function candidature(): HasOne
     {
         return $this->hasOne(Candidature::class);
     }

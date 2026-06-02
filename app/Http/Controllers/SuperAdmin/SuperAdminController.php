@@ -3,75 +3,47 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
-use App\Models\AnnualBackup;
-use App\Models\Candidature;
-use App\Models\Etablissement;
-use App\Models\User;
+use App\Models\SessionAcademique;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use Carbon\Carbon;
 
 class SuperAdminController extends Controller
 {
-    public function clotureIndex()
+    public function sessionIndex()
     {
-        return Inertia::render('SuperAdmin/Cloture', [
-            'candidatures_count' => Candidature::count(),
-            'last_backup' => AnnualBackup::orderBy('annee', 'desc')->first(),
+        $anneeActuelle = now()->year;
+        $nomSession = "Année {$anneeActuelle}/" . ($anneeActuelle + 1);
+
+        $session = SessionAcademique::where('nom', $nomSession)->first()
+            ?? SessionAcademique::latest()->first();
+
+        return Inertia::render('SuperAdmin/GererSession', [
+            'session' => $session
         ]);
     }
 
-
-    public function runCloture(Request $request)
+    public function sessionUpdate(Request $request, $id)
     {
-        $request->validate(['confirmation' => 'required|string|in:CONFIRMER']);
+        $validated = $request->validate([
+            'date_debut' => 'required|date',
+            'date_fin'   => 'required|date|after:date_debut',
+        ], [
+            'date_fin.after' => 'La date de fermeture doit être postérieure à la date d\'ouverture.',
+        ]);
 
         try {
-            DB::beginTransaction();
+            $session = SessionAcademique::findOrFail($id);
 
-            $totalInscrits = Candidature::count();
-            
-            if ($totalInscrits > 0) {
-                $totalAdmis = Candidature::where('statut', 'VALIDE')->count();
-                $totalRejetes = Candidature::where('statut', 'REJETE')->count();
+            $session->update([
+                'date_debut' => Carbon::parse($validated['date_debut']),
+                'date_fin'   => Carbon::parse($validated['date_fin']),
+            ]);
 
-                $statsJson = [
-                    'par_etablissement' => Etablissement::withCount('candidatures')->get()->pluck('candidatures_count', 'nom'),
-                    'par_sexe' => Candidature::select('sexe', DB::raw('count(*) as total'))->groupBy('sexe')->pluck('total', 'sexe'),
-                    'par_serie' => Candidature::select('serie_bac', DB::raw('count(*) as total'))->groupBy('serie_bac')->pluck('total', 'serie_bac'),
-                ];
-
-                AnnualBackup::create([
-                    'annee' => (int) date('Y'),
-                    'total_inscrits' => $totalInscrits,
-                    'total_admis' => $totalAdmis,
-                    'total_rejetes' => $totalRejetes,
-                    'stats_json' => $statsJson,
-                ]);
-            }
-
-            Candidature::with('documents')->chunk(100, function ($candidatures) {
-                foreach ($candidatures as $candidature) {
-                    foreach ($candidature->documents as $document) {
-                        if (Storage::disk('public')->exists($document->chemin_fichier)) {
-                            Storage::disk('public')->delete($document->chemin_fichier);
-                        }
-                    }
-                }
-            });
-
-            Candidature::query()->delete();
-
-            User::where('role', 'candidat')->delete();
-
-            DB::commit();
-
-            return redirect()->route('superadmin.dashboard.index')->with('success', 'Session clôturée. Statistiques archivées avec succès.');
-
-        } catch (\Throwable $e) {
-            DB::rollBack();
-            return back()->withErrors(['cloture' => "Erreur critique : " . $e->getMessage()]);
+            return redirect()->route('superadmin.session.index')
+                ->with('success', 'Le calendrier de la session a été mis à jour com succès.');
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return back()->withErrors(['session' => 'Session introuvable.']);
         }
     }
 }

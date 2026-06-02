@@ -4,18 +4,20 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Filiere extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['etablissement_id', 'nom', 'est_actif'];
+    protected $fillable = ['etablissement_id', 'nom', 'programme', 'est_actif'];
 
     protected $casts = [
+        'programme' => 'array',
         'est_actif' => 'boolean',
     ];
 
-    public function etablissement()
+    public function etablissement(): BelongsTo
     {
         return $this->belongsTo(Etablissement::class);
     }

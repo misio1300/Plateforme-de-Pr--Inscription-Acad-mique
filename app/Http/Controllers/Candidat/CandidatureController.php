@@ -3,44 +3,85 @@
 namespace App\Http\Controllers\Candidat;
 
 use App\Http\Controllers\Controller;
-use App\Models\Candidature;
 use App\Models\Etablissement;
-use App\Enums\CandidatureStatut;
+use App\Models\Candidature;
+use App\Models\Filiere;
 use Illuminate\Http\Request;
+use App\Enums\CandidatureStatut;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class CandidatureController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        /** @var \App\Models\User $user */
         $user = Auth::user();
-        $user->load(['candidature.filiere.etablissement', 'candidature.documents']);
+        $sessionActive = $request->active_session;
 
-        if (!$user->candidature) {
+        /** @var \App\Models\User $user */
+        $candidature = $user->candidature()
+            ->latest()
+            ->with(['filiere.etablissement', 'documents'])
+            ->first();
+
+        if ($candidature) {
             return Inertia::render('Candidat/Dashboard', [
-                'mode' => 'SELECTION',
-                'etablissements' => Etablissement::where('est_actif', true)
-                    ->with(['filieres' => fn($q) => $q->where('est_actif', true)])
-                    ->get()
+                'mode' => 'TRACKING',
+                'candidature' => $candidature,
+                //'programme' => $candidature->filiere->programme,
+                'sessionOuverte' => (bool) $sessionActive,
             ]);
         }
 
+        if (!$sessionActive) {
+            return Inertia::render('Candidat/Dashboard', [
+                'mode' => 'CLOSED',
+                'infoSession' => \App\Models\SessionAcademique::latest()->first(),
+            ]);
+        }
+
+        $candidatureAnnulee = $user->candidature()
+            ->onlyTrashed()
+            ->where('session_academique_id', $sessionActive->id)
+            ->exists();
+
+        if ($candidatureAnnulee) {
+            return Inertia::render('Candidat/Dashboard', [
+                'mode' => 'CANCELED',
+                'message' => 'Vous avez annulé votre candidature pour la session en cours. Vous ne pouvez plus soumettre de nouvelle demande.'
+            ]);
+        }
+
+        $etablissements = Etablissement::with(['filieres' => function ($query) {
+            $query->where('est_actif', true);
+        }])->where('est_actif', true)->get();
+
         return Inertia::render('Candidat/Dashboard', [
-            'mode' => 'TRACKING',
-            'candidature' => $user->candidature,
-            //filiere et etab et docs
-            'programme' => [
-                'S1' => ['Intro à l\'informatique', 'Maths I', 'Physique'],
-                'S2' => ['Algorithmique', 'Langues', 'Electricité']
-            ]
+            'mode' => 'SELECTION',
+            'etablissements' => $etablissements,
         ]);
     }
 
+
     public function store(Request $request)
     {
+        if (!$request->active_session) {
+            return back()->with('error', 'Les inscriptions sont actuellement fermées.');
+        }
+
+        $user = Auth::user();
+        /** @var \App\Models\User $user */
+        $hasCandidature = $user->candidature()
+            ->withTrashed()
+            ->where('session_academique_id', $request->active_session->id)
+            ->exists();
+
+        if ($hasCandidature) {
+            return back()->with('error', 'Vous avez déjà soumis (ou annulé) une candidature pour cette session.');
+        }
+
         $validated = $request->validate([
             'filiere_id' => 'required|exists:filieres,id',
             'code_massar' => 'required|string|size:10',
@@ -62,7 +103,8 @@ class CandidatureController extends Controller
 
         $candidature = Candidature::create(array_merge($validated, [
             'user_id' => Auth::id(),
-            'statut' => CandidatureStatut::SOUMIS,
+            'session_academique_id' => $request->active_session->id,
+            'statut' => 'SOUMIS',
             'date_soumission' => now(),
         ]));
 
@@ -73,12 +115,13 @@ class CandidatureController extends Controller
         return redirect()->route('candidat.dashboard')->with('success', 'Candidature soumise avec succès!');
     }
 
+
     public function update(Request $request, Candidature $candidature)
     {
-        if ($candidature->user_id !== Auth::id()) abort(403);
+        if ($candidature->user_id !== Auth::id()) abort(403, 'Accès non autorisé.');
 
-        if (!in_array($candidature->statut, [CandidatureStatut::SOUMIS, CandidatureStatut::CORRECTION])) {
-            return back()->with('error', 'Modification impossible à ce stade.');
+        if ($candidature->statut !== 'SOUMIS') {
+            return back()->with('error', 'Votre dossier ne peut plus être modifié.');
         }
 
         $validated = $request->validate([
@@ -99,10 +142,7 @@ class CandidatureController extends Controller
             'doc_releve' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
         ]);
 
-        $candidature->statut = CandidatureStatut::SOUMIS;
-        
-        $candidature->fill($validated);
-        $candidature->save();
+        $candidature->update($validated);
 
         if ($request->hasFile('doc_cin')) $this->uploadDocument($candidature, $request->file('doc_cin'), 'CIN');
         if ($request->hasFile('doc_bac')) $this->uploadDocument($candidature, $request->file('doc_bac'), 'BAC');
@@ -111,10 +151,38 @@ class CandidatureController extends Controller
         return redirect()->route('candidat.dashboard')->with('success', 'Candidature mise à jour!');
     }
 
+    public function destroy(Candidature $candidature)
+    {
+        if ($candidature->user_id !== Auth::id()) abort(403);
+
+        if (in_array($candidature->statut, [CandidatureStatut::REJETE, CandidatureStatut::SOUMIS])) {
+            $candidature->delete();
+            return back()->with('success', 'Candidature annulée.');
+        }
+
+        return back()->with('error', 'Impossible d\'annuler une candidature en cours de traitement.');
+    }
+
+    public function downloadProgramme(Filiere $filiere)
+    {
+        if (!$filiere->programme) {
+            return back()->with('error', 'Le programme n\'est pas encore disponible pour cette filière.');
+        }
+
+        $filiere->load('etablissement');
+
+        $pdf = Pdf::loadView('pdf.programme', [
+            'filiere' => $filiere,
+            'programme' => $filiere->programme
+        ]);
+
+        return $pdf->download("Programme_{$filiere->id}.pdf");
+    }
+
     public function downloadAttestation(Candidature $candidature)
     {
         if ($candidature->user_id !== Auth::id()) abort(403);
-        if ($candidature->statut !== CandidatureStatut::VALIDE) abort(404, "Attestation non disponible.");
+        if ($candidature->statut !== 'VALIDE') abort(404, "Attestation non disponible.");
 
         $candidature->load(['user', 'filiere.etablissement']);
 
@@ -126,14 +194,13 @@ class CandidatureController extends Controller
         return $pdf->download("Attestation_{$candidature->id}.pdf");
     }
 
-    private function uploadDocument($candidature, $file, $type)
+    private function uploadDocument(Candidature $candidature, $file, $type)
     {
         $oldDocument = $candidature->documents()->where('type', $type)->first();
 
         if ($oldDocument) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($oldDocument->chemin_fichier);
-
-            $oldDocument->delete();
+            Storage::disk('public')->delete($oldDocument->chemin_fichier);
+            $oldDocument->forceDelete();
         }
 
         $path = $file->store("candidatures/{$candidature->id}", 'public');
@@ -142,18 +209,5 @@ class CandidatureController extends Controller
             'type' => $type,
             'chemin_fichier' => $path
         ]);
-    }
-
-    public function destroy(Candidature $candidature)
-    {
-
-        if ($candidature->user_id !== Auth::id()) abort(403);
-
-        if (in_array($candidature->statut, [CandidatureStatut::REJETE, CandidatureStatut::SOUMIS, CandidatureStatut::CORRECTION])) {
-            $candidature->delete();
-            return back()->with('success', 'Candidature annulée.');
-        }
-
-        return back()->with('error', 'Impossible d\'annuler une candidature en cours de traitement.');
     }
 }

@@ -21,12 +21,12 @@ import { Link } from "@inertiajs/vue3";
         <!-- CONTENT -->
         <div class="relative z-10 max-w-4xl px-6 text-white">
             <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight">
-                Plateforme de Pré-inscription Universitaire
+                Plateforme de Pré-inscription Académique
             </h1>
 
             <p class="text-lg md:text-xl text-gray-200 mb-8 max-w-xl">
-                Inscreva-se facilmente nos programas académicos, acompanhe seu
-                processo e prepare seu futuro.
+                Inscrivez-vous facilement à des programmes universitaires,
+                suivez vos progrès et préparez votre avenir.
             </p>
 
             <div class="flex gap-4 flex-wrap">
@@ -34,14 +34,14 @@ import { Link } from "@inertiajs/vue3";
                     :href="route('login')"
                     class="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-xl font-semibold transition"
                 >
-                    Login
+                    Connexion
                 </Link>
 
                 <Link
                     :href="route('register')"
                     class="px-6 py-3 bg-white text-black hover:bg-gray-200 rounded-xl font-semibold transition"
                 >
-                    Criar conta
+                    Créer un compte
                 </Link>
             </div>
         </div>

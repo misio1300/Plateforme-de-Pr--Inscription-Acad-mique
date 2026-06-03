@@ -13,9 +13,9 @@ class CheckActiveSession
     {
         $sessionActive = SessionAcademique::where('est_actif', true)->first();
 
-        if (!$sessionActive) {
+        /*if (!$sessionActive) {
             return redirect('/')->with('error', 'Les inscriptions sont fermées ou ne sont pas encore ouvertes.');
-        }
+        }*/
 
         $request->merge(['active_session' => $sessionActive]);
 

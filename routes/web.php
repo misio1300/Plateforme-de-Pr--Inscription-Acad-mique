@@ -88,7 +88,10 @@ Route::middleware(['auth', 'role:CANDIDAT', 'check.session'])->prefix('candidat'
 
     Route::get('/candidature/{candidature}/download', [CandidatureController::class, 'downloadAttestation'])
         ->name('candidature.download');
+
+    Route::get('/filiere/{filiere}/programme/pdf', [CandidatureController::class, 'downloadProgramme'])->name('programme.download');
 });
+
 
 
 Route::middleware('auth')->group(function () {

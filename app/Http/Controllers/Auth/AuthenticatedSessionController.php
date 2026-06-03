@@ -38,7 +38,7 @@ class AuthenticatedSessionController extends Controller
     {
         return match ($role) {
             'SUPERADMIN' => route('superadmin.dashboard.index'),
-            'ADMIN' => route('admin.candidatures.index'),
+            'ADMIN' => route('admin.dashboard.index'),
             default => route('candidat.dashboard'),
         };
     }

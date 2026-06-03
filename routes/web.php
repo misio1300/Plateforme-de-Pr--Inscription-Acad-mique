@@ -63,7 +63,9 @@ Route::middleware(['auth', 'role:SUPERADMIN'])->prefix('superadmin')->name('supe
 
 Route::middleware(['auth', 'role:ADMIN'])->prefix('admin')->name('admin.')->group(function () {
 
-    Route::get('/candidatures', [CandidatureManagerController::class, 'index'])->name('candidatures.index');
+    Route::get('/dashboard', [CandidatureManagerController::class, 'index'])->name('dashboard.index');
+
+    Route::get('/candidatures', [CandidatureManagerController::class, 'gererCandidatures'])->name('candidatures.index');
 
     Route::get('/candidatures/{candidature}', [CandidatureManagerController::class, 'show'])->name('candidatures.show');
 

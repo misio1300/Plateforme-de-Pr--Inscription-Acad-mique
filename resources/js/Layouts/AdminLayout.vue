@@ -4,6 +4,7 @@ import { ref } from "vue";
 import Swal from "sweetalert2";
 import { watch } from "vue";
 import { usePage } from "@inertiajs/vue3";
+import ApplicationLogo from "@/Components/ApplicationLogo.vue";
 
 const page = usePage();
 
@@ -59,14 +60,10 @@ const isSidebarOpen = ref(true);
                 <span
                     v-if="isSidebarOpen"
                     class="tracking-widest uppercase bg-gray-300"
-                    ><Link href="/">
-                        <img
-                            src="https://www.uh1.ac.ma/wp-content/uploads/2021/04/loogo.png"
-                            class="w-full h-full object-cover"
-                            alt="University"
-                        /> </Link
+                    ><Link :href="route('superadmin.dashboard.index')">
+                        <ApplicationLogo></ApplicationLogo> </Link
                 ></span>
-                <span v-else>PI</span>
+                <span v-else>UHP</span>
             </div>
 
             <!-- Navigation basée sur les cas d'utilisation -->
@@ -109,7 +106,7 @@ const isSidebarOpen = ref(true);
                 >
                     <span class="text-xl"></span>
                     <span v-if="isSidebarOpen" class="font-medium text-sm"
-                        >Session Académique</span
+                        >Gérer les sessions</span
                     >
                 </Link>
             </nav>

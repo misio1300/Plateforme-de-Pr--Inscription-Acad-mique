@@ -4,6 +4,7 @@ import { ref } from "vue";
 import Swal from "sweetalert2";
 import { watch, onMounted } from "vue";
 import { usePage } from "@inertiajs/vue3";
+import ApplicationLogo from "@/Components/ApplicationLogo.vue";
 
 const page = usePage();
 
@@ -44,7 +45,6 @@ watch(
 );
 
 const isSidebarOpen = ref(true);
-// Le nom d'etablissement vénant de props
 const etablissement = "Faculté des Sciences et Techniques(par ex)";
 </script>
 
@@ -57,16 +57,19 @@ const etablissement = "Faculté des Sciences et Techniques(par ex)";
         >
             <div class="p-4 border-b border-slate-600">
                 <span v-if="isSidebarOpen" class="font-bold"
-                    ><Link href="/">
-                        <img
-                            src="https://www.uh1.ac.ma/wp-content/uploads/2021/04/loogo.png"
-                            class="w-full h-full object-cover bg-gray-300"
-                            alt="University"
-                        /> </Link
+                    ><Link :href="route('admin.dashboard.index')">
+                        <ApplicationLogo></ApplicationLogo> </Link
                 ></span>
-                <span v-else>IE</span>
+                <span v-else>UHP</span>
             </div>
             <nav class="mt-4">
+                <Link
+                    :href="route('admin.dashboard.index')"
+                    class="p-4 hover:bg-slate-600 flex items-center gap-3"
+                >
+                    <span></span>
+                    <span v-if="isSidebarOpen">Statistiques Établissement</span>
+                </Link>
                 <Link
                     :href="route('admin.candidatures.index')"
                     class="p-4 hover:bg-slate-600 flex items-center gap-3"

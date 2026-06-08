@@ -314,7 +314,7 @@ const cancelCandidature = () => {
                                 L'administrateur a
                                 <span class="font-semibold">validé</span> votre
                                 dossier. Veuillez télécharger l'attestation
-                                d'inscription ci-dessous.
+                                d'inscription.
                             </p>
                         </div>
                     </div>

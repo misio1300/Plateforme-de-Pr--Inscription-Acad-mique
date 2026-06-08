@@ -83,22 +83,32 @@ class CandidatureController extends Controller
         }
 
         $validated = $request->validate([
-            'filiere_id' => 'required|exists:filieres,id',
-            'code_massar' => 'required|string|size:10',
-            'cin' => 'required|string|max:15',
-            'date_naissance' => 'required|date',
-            'lieu_naissance' => 'required|string',
-            'nationalite' => 'required|string',
-            'sexe' => 'required|in:M,F',
-            'ville_residence' => 'required|string',
-            'annee_bac' => 'required|integer|min:2020|max:' . date('Y'),
-            'serie_bac' => 'required|string',
-            'moyenne_bac' => 'required|numeric|between:10,20',
-            'telephone' => 'required|string',
+            'filiere_id' => 'required|integer|exists:filieres,id',
 
-            'doc_cin' => 'required|file|mimes:pdf,jpg,png|max:2048',
-            'doc_bac' => 'required|file|mimes:pdf,jpg,png|max:2048',
-            'doc_releve' => 'required|file|mimes:pdf,jpg,png|max:2048',
+            'code_massar' => ['required', 'string', 'size:10', 'regex:/^[a-zA-Z][0-9]{9}$/'],
+
+            'cin' => ['required', 'string', 'min:4', 'max:10', 'regex:/^[a-zA-Z]{1,2}[0-9]{4,8}$/'],
+
+            'date_naissance' => 'required|date|before:-15 years|after:1980-01-01',
+
+            'lieu_naissance' => 'required|string|min:2|max:100|regex:/^[\pL\s\-]+$/u',
+            'nationalite' => 'required|string|min:2|max:50|regex:/^[\pL\s\-]+$/u',
+            'sexe' => 'required|in:M,F',
+            'ville_residence' => 'required|string|min:2|max:100|regex:/^[\pL\s\-]+$/u',
+
+            'annee_bac' => 'required|integer|min:2020|max:' . date('Y'),
+            'serie_bac' => 'required|string|min:2|max:100',
+            'moyenne_bac' => 'required|numeric|between:10,20',
+
+            'telephone' => ['required', 'string', 'regex:/^(?:\+212|0)[567]\d{8}$/'],
+
+            'doc_cin' => 'required|file|mimes:pdf,jpg,jpeg,png|mimetypes:application/pdf,image/jpeg,image/png|max:300',
+            'doc_bac' => 'required|file|mimes:pdf,jpg,jpeg,png|mimetypes:application/pdf,image/jpeg,image/png|max:300',
+            'doc_releve' => 'required|file|mimes:pdf,jpg,jpeg,png|mimetypes:application/pdf,image/jpeg,image/png|max:300',
+        ], [
+            'code_massar.regex' => 'Le code Massar doit commencer par une lettre suivie de 9 chiffres.',
+            'telephone.regex' => 'Le numéro de téléphone doit être un numéro marocain valide (ex: 06... ou +212...).',
+            'date_naissance.before' => 'Le candidat doit avoir au moins 15 ans.',
         ]);
 
         $candidature = Candidature::create(array_merge($validated, [
@@ -125,21 +135,31 @@ class CandidatureController extends Controller
         }
 
         $validated = $request->validate([
-            'code_massar' => 'required|string|size:10',
-            'cin' => 'required|string|max:15',
-            'date_naissance' => 'required|date',
-            'lieu_naissance' => 'required|string',
-            'nationalite' => 'required|string',
-            'sexe' => 'required|in:M,F',
-            'ville_residence' => 'required|string',
-            'annee_bac' => 'required|integer|min:2020|max:' . date('Y'),
-            'serie_bac' => 'required|string',
-            'moyenne_bac' => 'required|numeric|between:10,20',
-            'telephone' => 'required|string',
 
-            'doc_cin' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
-            'doc_bac' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
-            'doc_releve' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
+            'code_massar' => ['required', 'string', 'size:10', 'regex:/^[a-zA-Z][0-9]{9}$/'],
+
+            'cin' => ['required', 'string', 'min:4', 'max:10', 'regex:/^[a-zA-Z]{1,2}[0-9]{4,8}$/'],
+
+            'date_naissance' => 'required|date|before:-15 years|after:1980-01-01',
+
+            'lieu_naissance' => 'required|string|min:2|max:100|regex:/^[\pL\s\-]+$/u',
+            'nationalite' => 'required|string|min:2|max:50|regex:/^[\pL\s\-]+$/u',
+            'sexe' => 'required|in:M,F',
+            'ville_residence' => 'required|string|min:2|max:100|regex:/^[\pL\s\-]+$/u',
+
+            'annee_bac' => 'required|integer|min:2020|max:' . date('Y'),
+            'serie_bac' => 'required|string|min:2|max:100',
+            'moyenne_bac' => 'required|numeric|between:10,20',
+
+            'telephone' => ['required', 'string', 'regex:/^(?:\+212|0)[567]\d{8}$/'],
+
+            'doc_cin' => 'nullable|file|mimes:pdf,jpg,jpeg,png|mimetypes:application/pdf,image/jpeg,image/png|max:300',
+            'doc_bac' => 'nullable|file|mimes:pdf,jpg,jpeg,png|mimetypes:application/pdf,image/jpeg,image/png|max:300',
+            'doc_releve' => 'nullable|file|mimes:pdf,jpg,jpeg,png|mimetypes:application/pdf,image/jpeg,image/png|max:300',
+        ], [
+            'code_massar.regex' => 'Le code Massar doit commencer par une lettre suivie de 9 chiffres.',
+            'telephone.regex' => 'Le numéro de téléphone doit être un numéro marocain valide (ex: 06... ou +212...).',
+            'date_naissance.before' => 'Le candidat doit avoir au moins 15 ans.',
         ]);
 
         $candidature->update($validated);

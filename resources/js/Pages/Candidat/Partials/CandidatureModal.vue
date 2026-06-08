@@ -14,6 +14,14 @@ const props = defineProps({
 
 const emit = defineEmits(["close"]);
 
+// Cálculos de datas e anos para validação
+const currentYear = new Date().getFullYear();
+const minDateNaissance = "1980-01-01";
+// Máximo: Hoje menos 15 anos
+const maxDateNaissance = new Date(new Date().setFullYear(currentYear - 15))
+    .toISOString()
+    .split("T")[0];
+
 const form = useForm({
     filiere_id: null,
     code_massar: props.candidature?.code_massar ?? "",
@@ -21,7 +29,7 @@ const form = useForm({
     date_naissance: props.candidature?.date_naissance
         ? props.candidature.date_naissance.split("T")[0]
         : "",
-    annee_bac: props.candidature?.annee_bac?.toString() ?? new Date().getFullYear(),
+    annee_bac: props.candidature?.annee_bac?.toString() ?? currentYear,
     serie_bac: props.candidature?.serie_bac ?? "Sciences Physiques",
     moyenne_bac: props.candidature?.moyenne_bac?.toString() ?? "",
     telephone: props.candidature?.telephone ?? "",
@@ -34,6 +42,47 @@ const form = useForm({
     doc_bac: null,
     doc_releve: null,
 });
+
+// Validação de ficheiros em tempo real no Frontend (Máx 300 Ko)
+const handleFileUpload = (event, fieldName) => {
+    const file = event.target.files[0];
+    form.clearErrors(fieldName);
+
+    if (file) {
+        const maxSizeInBytes = 300 * 1024; // 300 Ko
+
+        // Verifica também a extensão para garantir
+        const validTypes = [
+            "application/pdf",
+            "image/jpeg",
+            "image/png",
+            "image/jpg",
+        ];
+
+        if (!validTypes.includes(file.type)) {
+            form.setError(
+                fieldName,
+                "Format non valide. Seulement PDF, JPG, ou PNG.",
+            );
+            event.target.value = "";
+            form[fieldName] = null;
+            return;
+        }
+
+        if (file.size > maxSizeInBytes) {
+            form.setError(
+                fieldName,
+                `Le fichier dépasse la taille maximale de 300 Ko.`,
+            );
+            event.target.value = ""; // Limpa o input
+            form[fieldName] = null;
+        } else {
+            form[fieldName] = file;
+        }
+    } else {
+        form[fieldName] = null;
+    }
+};
 
 const submit = () => {
     if (props.candidature) {
@@ -59,6 +108,7 @@ const submit = () => {
 
 const closeModal = () => {
     form.reset();
+    form.clearErrors();
     emit("close");
 };
 </script>
@@ -91,8 +141,12 @@ const closeModal = () => {
                             id="code_massar"
                             v-model="form.code_massar"
                             type="text"
-                            class="mt-1 block w-full"
+                            class="mt-1 block w-full uppercase"
                             required
+                            minlength="10"
+                            maxlength="10"
+                            pattern="^[a-zA-Z][0-9]{9}$"
+                            title="Doit commencer par une lettre suivie de 9 chiffres"
                         />
                         <InputError :message="form.errors.code_massar" />
                     </div>
@@ -103,11 +157,16 @@ const closeModal = () => {
                             id="cin"
                             v-model="form.cin"
                             type="text"
-                            class="mt-1 block w-full"
+                            class="mt-1 block w-full uppercase"
                             required
+                            minlength="4"
+                            maxlength="10"
+                            pattern="^[a-zA-Z]{1,2}[0-9]{4,8}$"
+                            title="Ex: AB123456"
                         />
                         <InputError :message="form.errors.cin" />
                     </div>
+
                     <div>
                         <InputLabel
                             for="date_naissance"
@@ -119,9 +178,12 @@ const closeModal = () => {
                             type="date"
                             class="mt-1 block w-full"
                             required
+                            :min="minDateNaissance"
+                            :max="maxDateNaissance"
                         />
                         <InputError :message="form.errors.date_naissance" />
                     </div>
+
                     <div>
                         <InputLabel for="sexe" value="Sexe" />
                         <select
@@ -142,8 +204,11 @@ const closeModal = () => {
                             id="nationalite"
                             v-model="form.nationalite"
                             type="text"
-                            class="mt-1 block w-full"
+                            class="mt-1 block w-full capitalize"
                             required
+                            minlength="2"
+                            maxlength="50"
+                            pattern="^[a-zA-ZÀ-ÿ\s\-]+$"
                         />
                         <InputError :message="form.errors.nationalite" />
                     </div>
@@ -157,9 +222,12 @@ const closeModal = () => {
                             id="lieu_naissance"
                             v-model="form.lieu_naissance"
                             type="text"
-                            class="mt-1 block w-full"
+                            class="mt-1 block w-full capitalize"
                             placeholder="Ex: Casablanca"
                             required
+                            minlength="2"
+                            maxlength="100"
+                            pattern="^[a-zA-ZÀ-ÿ\s\-]+$"
                         />
                         <InputError :message="form.errors.lieu_naissance" />
                     </div>
@@ -173,9 +241,12 @@ const closeModal = () => {
                             id="ville_residence"
                             v-model="form.ville_residence"
                             type="text"
-                            class="mt-1 block w-full"
+                            class="mt-1 block w-full capitalize"
                             placeholder="Ex: Rabat"
                             required
+                            minlength="2"
+                            maxlength="100"
+                            pattern="^[a-zA-ZÀ-ÿ\s\-]+$"
                         />
                         <InputError :message="form.errors.ville_residence" />
                     </div>
@@ -185,9 +256,12 @@ const closeModal = () => {
                         <TextInput
                             id="telephone"
                             v-model="form.telephone"
-                            type="text"
+                            type="tel"
                             class="mt-1 block w-full"
+                            placeholder="Ex: 0612345678"
                             required
+                            pattern="^(?:\+212|0)[567]\d{8}$"
+                            title="Format: 06XXXXXXXX, 07XXXXXXXX ou +2126XXXXXXXX"
                         />
                         <InputError :message="form.errors.telephone" />
                     </div>
@@ -212,6 +286,8 @@ const closeModal = () => {
                             type="number"
                             class="mt-1 block w-full"
                             required
+                            min="2020"
+                            :max="currentYear"
                         />
                         <InputError :message="form.errors.annee_bac" />
                     </div>
@@ -221,6 +297,7 @@ const closeModal = () => {
                         <select
                             v-model="form.serie_bac"
                             class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500"
+                            required
                         >
                             <option value="Sciences Physiques">
                                 Sciences Physiques
@@ -246,6 +323,8 @@ const closeModal = () => {
                             step="0.01"
                             class="mt-1 block w-full"
                             required
+                            min="10"
+                            max="20"
                         />
                         <InputError :message="form.errors.moyenne_bac" />
                     </div>
@@ -255,15 +334,17 @@ const closeModal = () => {
                     <h3
                         class="text-xs font-black text-gray-400 uppercase tracking-widest"
                     >
-                        Justificatifs (PDF/JPG, Max 2MB)
+                        Justificatifs (PDF/JPG, Max 300 Ko)
                     </h3>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                             <InputLabel value="Copie CIN" />
                             <input
                                 type="file"
-                                @input="form.doc_cin = $event.target.files[0]"
+                                accept=".pdf,.jpg,.jpeg,.png"
+                                @change="(e) => handleFileUpload(e, 'doc_cin')"
                                 class="mt-1 text-xs"
+                                :required="!props.candidature"
                             />
                             <InputError :message="form.errors.doc_cin" />
                         </div>
@@ -271,8 +352,10 @@ const closeModal = () => {
                             <InputLabel value="Diplôme BAC" />
                             <input
                                 type="file"
-                                @input="form.doc_bac = $event.target.files[0]"
+                                accept=".pdf,.jpg,.jpeg,.png"
+                                @change="(e) => handleFileUpload(e, 'doc_bac')"
                                 class="mt-1 text-xs"
+                                :required="!props.candidature"
                             />
                             <InputError :message="form.errors.doc_bac" />
                         </div>
@@ -280,10 +363,12 @@ const closeModal = () => {
                             <InputLabel value="Relevé de Notes" />
                             <input
                                 type="file"
-                                @input="
-                                    form.doc_releve = $event.target.files[0]
+                                accept=".pdf,.jpg,.jpeg,.png"
+                                @change="
+                                    (e) => handleFileUpload(e, 'doc_releve')
                                 "
                                 class="mt-1 text-xs"
+                                :required="!props.candidature"
                             />
                             <InputError :message="form.errors.doc_releve" />
                         </div>
@@ -302,7 +387,11 @@ const closeModal = () => {
                         :class="{ 'opacity-25': form.processing }"
                         :disabled="form.processing"
                     >
-                        {{ props.candidature ? "Enregistrer les modifications" : "Confirmer la Candidature" }}
+                        {{
+                            props.candidature
+                                ? "Enregistrer les modifications"
+                                : "Confirmer la Candidature"
+                        }}
                     </PrimaryButton>
                 </div>
             </form>

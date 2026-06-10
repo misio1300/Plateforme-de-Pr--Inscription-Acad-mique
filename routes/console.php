@@ -49,4 +49,4 @@ Schedule::call(function () {
         $session->update(['est_actif' => false]);
         Log::info("La session [{$session->nom}] a été fermée automatiquement.");
     }
-})->everyMinute();
+})->everyMinute()->name('ouvrir_fermer_session')->withoutOverlapping();

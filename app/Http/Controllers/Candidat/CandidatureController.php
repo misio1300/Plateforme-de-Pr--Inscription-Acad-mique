@@ -30,7 +30,6 @@ class CandidatureController extends Controller
             return Inertia::render('Candidat/Dashboard', [
                 'mode' => 'TRACKING',
                 'candidature' => $candidature,
-                //'programme' => $candidature->filiere->programme,
                 'sessionOuverte' => (bool) $sessionActive,
             ]);
         }
@@ -38,7 +37,8 @@ class CandidatureController extends Controller
         if (!$sessionActive) {
             return Inertia::render('Candidat/Dashboard', [
                 'mode' => 'CLOSED',
-                'infoSession' => \App\Models\SessionAcademique::latest()->first(),
+                'infoSession' => \App\Models\SessionAcademique::latest('id')->first(),
+
             ]);
         }
 
@@ -202,7 +202,7 @@ class CandidatureController extends Controller
     public function downloadAttestation(Candidature $candidature)
     {
         if ($candidature->user_id !== Auth::id()) abort(403);
-        if ($candidature->statut !== 'VALIDE') abort(404, "Attestation non disponible.");
+        if ($candidature->statut !== CandidatureStatut::VALIDE) abort(404, "Attestation non disponible.");
 
         $candidature->load(['user', 'filiere.etablissement']);
 

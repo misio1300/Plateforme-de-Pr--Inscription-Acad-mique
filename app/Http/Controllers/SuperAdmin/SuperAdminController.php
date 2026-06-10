@@ -16,7 +16,7 @@ class SuperAdminController extends Controller
         $nomSession = "Année {$anneeActuelle}/" . ($anneeActuelle + 1);
 
         $session = SessionAcademique::where('nom', $nomSession)->first()
-            ?? SessionAcademique::latest()->first();
+            ?? SessionAcademique::latest('id')->first();
 
         return Inertia::render('SuperAdmin/GererSession', [
             'session' => $session
@@ -41,7 +41,7 @@ class SuperAdminController extends Controller
             ]);
 
             return redirect()->route('superadmin.session.index')
-                ->with('success', 'Le calendrier de la session a été mis à jour com succès.');
+                ->with('success', 'Le calendrier de la session a été mis à jour avec succès.');
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return back()->withErrors(['session' => 'Session introuvable.']);
         }

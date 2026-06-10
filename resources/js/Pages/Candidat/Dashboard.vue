@@ -115,7 +115,7 @@ const resetSelection = () => (selectedEtab.value = null);
                                     class="text-amber-950/80 text-[11px] bg-amber-100/50 px-2 py-1 rounded inline-block font-semibold border border-amber-200/60"
                                 >
                                     Dernière session :
-                                    {{ infoSession.annee_universitaire }}
+                                    {{ infoSession.nom }}
                                 </p>
                             </div>
                         </div>

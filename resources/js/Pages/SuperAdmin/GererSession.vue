@@ -8,7 +8,6 @@ const props = defineProps({
     flash: Object
 });
 
-// Formatação para preencher o input datetime-local nativo do HTML5
 const formatToDatetimeLocal = (dateString) => {
     if (!dateString) return '';
     const d = new Date(dateString);
@@ -24,7 +23,7 @@ const submitModifierDates = () => {
     form.put(route('superadmin.session.update', props.session.id), {
         preserveScroll: true,
         onSuccess: () => {
-            // Sucesso tratado via Inertia Flash
+            
         }
     });
 };
